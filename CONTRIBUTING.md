@@ -185,20 +185,12 @@ Pinning the shared fixtures' timestamps would let the entry and the mask go
 entirely. Not done: it changes a fixture three parity suites compare on, and the
 masked field is now a known default rather than a blind spot.
 
-### 7. The rel-id collision is reproduced, not fixed
+### 7. A relationship id is used once in a part
 
-Image relationship ids come from a **global** media counter, while a slide's
-own rels start at `rId1` = layout and `rId2` = notesSlide. So one image on one
-slide already emits two `<Relationship Id="rId1">` entries. Relationship ids
-must be unique within a part, so the package is malformed — and every `.pptx`
-with an image that any of the three engines has ever written carries it.
-
-**Do not fix it here.** Fixing one engine alone breaks part-level parity, which
-is the only cross-runtime guarantee the trio has; the ruling is one coordinated
-release across every engine. The allocation site carries a `RULING PENDING:`
-comment, the `imageRelIds` fixture pins the current bytes, and
-`tests/test_relationship_id_collision.py` asserts the defect is still present —
-so the day the engines are fixed together, it fails and gets deleted.
+A slide's own relationships are `rId1` (layout) and `rId2` (notes). Everything
+else on it has a named id: `rIdImage1`, `rIdLink3`, `rIdChart1`. Files written
+before that gave a picture `rId1` too; the reader still opens them, because the
+later entry in the part wins (`relationship-ids.json` holds one).
 
 ### 8. Python never casts a deciding vote on an open ruling
 

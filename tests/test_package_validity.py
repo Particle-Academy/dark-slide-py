@@ -127,6 +127,14 @@ def test_part_names_are_wellformed(package: zipfile.ZipFile) -> None:
         assert not name.endswith("/"), f"{name} is a directory entry; OPC packages carry parts only"
 
 
+def test_a_relationship_id_is_used_once_in_a_part(package: zipfile.ZipFile) -> None:
+    rels = [name for name in package.namelist() if name.endswith(".rels")]
+    assert rels
+    for name in rels:
+        ids = [node.get("Id") for node in ElementTree.fromstring(package.read(name)).iter(f"{REL_NS}Relationship")]
+        assert len(ids) == len(set(ids)), f"{name} uses an id twice: {ids}"
+
+
 def test_the_fixture_table_is_not_empty() -> None:
     """Without this every parametrised test above would vanish silently."""
     assert len(DECKS) >= 4

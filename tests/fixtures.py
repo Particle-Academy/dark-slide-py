@@ -611,29 +611,10 @@ DECKS["imageFits"] = {
 
 
 DECKS["imageRelIds"] = {
-    # THE DUPLICATE-RELATIONSHIP-ID REPRODUCTION.
-    #
-    # Image rel ids are "rId" + a GLOBAL media counter, while a slide's own
-    # rels start at rId1 = layout and rId2 = notesSlide. Verified against the
-    # PHP oracle, both slides below collide:
-    #
-    #   slide1.xml.rels   rId1 slideLayout  +  rId1 image   <-- no notes needed
-    #   slide2.xml.rels   rId1 slideLayout, rId2 notesSlide +  rId2 image
-    #
-    # Relationship ids must be unique within a part, so this is a MALFORMED OPC
-    # package, not merely a non-canonical one — and slide 1 shows the trigger is
-    # far cheaper than `.ai/plans/polyglot/parity/documents.md` §1.4 records:
-    # ONE image on ONE slide is enough. Every pptx with an image that either
-    # shipped engine has ever written carries it.
-    #
-    # The ruling is still that this port REPRODUCES it. Fixing one engine alone
-    # would break part-level parity, which is the only cross-runtime guarantee
-    # the trio has; §1.4 sequences the fix as one release train across every
-    # engine (step U5). This fixture is what that change will have to update in
-    # all three at once — and it is the fixture §1.4 says does not exist, which
-    # is precisely why the severity went unnoticed.
+    # One image on a slide without notes and one on a slide with notes: the ids
+    # of the images must differ from the slide's own `rId1` and `rId2`.
     "id": "deck-relids",
-    "title": "Rel Id Collision",
+    "title": "Rel Ids",
     "metadata": META,
     "theme": {"name": "default"},
     "slides": [

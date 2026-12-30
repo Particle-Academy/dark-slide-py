@@ -91,6 +91,10 @@ number cannot make a promise the 0.x range does not allow it to keep.
   bold. Now a marker counts only when a partner further on ends it. As in CommonMark, except that `2*3*4` stays a product and `**Label: **value` is still bold. If you relied on an unclosed `**` making the rest of the line bold, close it.
 - Bold text that starts or ends with a space reads with the space outside the markers. It looks the same. Nothing to do.
 - **Line breaks and fields in text are read.** A break inside a paragraph joined the words on either side of it and is now a new line. A field, such as a slide number or a date, was left out and is now the text it showed. Nothing to do.
+- **The first picture in a deck could be missing in other programs.** It shared a
+  relationship id with the slide's layout (or, on the second slide, its notes),
+  so a program could look up the wrong one. Every picture now has its own id.
+  Files written earlier still read in full here; write them again to repair them.
 
 ## [0.15.3] - 2026-11-10
 

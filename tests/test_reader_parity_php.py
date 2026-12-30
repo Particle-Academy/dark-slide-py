@@ -38,7 +38,7 @@ pytestmark = pytest.mark.parity
 PHP_READ_SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "php_read.php"
 
 #: The decks whose contents the reader is meant to recover. Fixtures built to
-#: pin WRITER behaviour (rounding ties, chart modes, rel-id collisions) are not
+#: pin WRITER behaviour (rounding ties, chart modes, relationship ids) are not
 #: reader material and are excluded by name rather than by a filter, so adding
 #: one is a decision rather than an accident.
 READABLE = ["minimal", "titleText", "richSlide", "multiNotes", "imageFits", "escapingAndLoose", "roundTripCases"]

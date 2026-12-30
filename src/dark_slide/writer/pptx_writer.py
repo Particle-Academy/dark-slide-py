@@ -2382,22 +2382,10 @@ class PptxWriter:
         ext = self._extension_for_mime(data["mime"]) or "png"
         self._media_files.append((f"ppt/media/image{i}.{ext}", data["bytes"]))
 
-        # RULING PENDING: this collides, and the collision is reproduced on
-        # purpose. The rel id is the GLOBAL media counter, while a slide's own
-        # rels start at rId1 = layout and rId2 = notesSlide — so ONE image on
-        # ONE slide already emits two `<Relationship Id="rId1">` entries, and a
-        # slide with notes plus the deck's second image emits two `rId2`s.
-        # Relationship ids must be unique within a part, so the package is
-        # malformed, and every pptx with an image that any of the three engines
-        # has written carries it.
-        #
-        # It is NOT fixed here. Fixing one engine alone would break part-level
-        # parity, which is the only cross-runtime guarantee this trio has; the
-        # ruling in `.ai/plans/polyglot/parity/documents.md` §1.4 sequences it as
-        # one coordinated release across every engine (step U5). The
-        # `imageRelIds` fixture pins the current bytes so that change has to
-        # land everywhere at once.
-        rel_id = f"rId{i}"
+        # Named apart from the slide's own `rId1` (layout) and `rId2` (notes): an
+        # id used twice in one part names two targets, and an app may open the
+        # wrong one and leave the picture out.
+        rel_id = f"rIdImage{i}"
 
         return {"relId": rel_id, "target": f"../media/image{i}.{ext}", "bytes": data["bytes"]}
 
