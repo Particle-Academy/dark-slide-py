@@ -88,9 +88,11 @@ from .nodes import el as _el
 from .nodes import parse_xml as _parse_xml
 from .pixels import from_emu, simplest
 from .slide_motion import read_animations, read_transition
+from .slide_scale import scale_lengths
 from .table_reader import read_table
 from .text_body import read_text
 from .text_box import box_padding, box_radius, box_style
+from .theme_colors import ThemeColors, color_map
 
 __all__ = ["PptxReader"]
 
@@ -253,6 +255,16 @@ _SHAPES = {
 }
 
 
+def _map_override(part: _Node | None) -> _Node | None:
+    """The colour map a slide or a layout has in place of its master's."""
+    return _el(_el(part, "clrMapOvr"), "overrideClrMapping")
+
+
+def _related(rels: dict[str, dict[str, Any]], kind: str) -> str | None:
+    """The first part of this type among ``rels``."""
+    return next((r["target"] for r in rels.values() if r["type"].endswith(kind)), None)
+
+
 def _with_animations(elements: list[dict[str, Any]], slide: _Node, max_depth: int) -> list[dict[str, Any]]:
     """The elements with their entrance animations, and without the shape ids
     the timing tree names them by."""
@@ -336,6 +348,12 @@ class PptxReader:
     def __init__(self) -> None:
         #: By rId: type, target (the part in the package), raw (as written), external.
         self._current_slide_rels: dict[str, dict[str, Any]] = {}
+        #: What the current slide's colour names mean: its theme's colours, and its
+        #: colour map. A chart on it uses them too.
+        self._theme_colors = ThemeColors(None)
+        self._color_map: dict[str, str] = {}
+        #: The same by layout part, so each master and theme is read once.
+        self._layout_colors: dict[str | None, tuple[ThemeColors, dict[str, str]]] = {}
         #: What this read keeps to: :mod:`dark_slide.limits`.
         self._limits = limits_from(None)
         #: What is left of ``maxCodeCharacters`` and ``maxBlankChartPoints``.
@@ -473,12 +491,10 @@ class PptxReader:
         self._mono_typeface = self._read_mono_typeface()
         deck["theme"].update(self._read_theme())
         self._read_slide_size()
-        # 16:9 at 10in is the default and says nothing; any other shape is part
-        # of the deck and comes back as its aspect ratio.
-        if (
-            self._slide_width_emu != Emu.DEFAULT_SLIDE_WIDTH
-            or self._slide_height_emu != Emu.DEFAULT_SLIDE_HEIGHT
-        ):
+        # 16:9 is the default and says nothing, whatever its size: the writer's
+        # slide is 10in wide. Any other shape is part of the deck and comes back
+        # as its aspect ratio.
+        if self._written_height() != Emu.DEFAULT_SLIDE_HEIGHT:
             # Always a float, as PHP returns it: a 2:1 slide reads back as 2.0.
             deck["theme"]["aspectRatio"] = self._slide_width_emu / self._slide_height_emu
 
@@ -499,9 +515,11 @@ class PptxReader:
                 or b""
             )
             notes = self._read_notes_for(slide_rels)
-            self._current_slide_rels = self._parse_slide_rels(slide_rels, slide_target)
+            self._current_slide_rels = self._parse_rels(slide_rels, "ppt/" + _dirname(slide_target))
             self._slide_number = i + 1
             self._slide_fallback_ids = 0
+
+            self._theme_colors, self._color_map = self._colors_of_layout()
 
             slide = self._parse_slide(slide_xml, f"imported-slide-{i + 1}", notes)
             slide["layout"] = self._layout_name()
@@ -563,20 +581,19 @@ class PptxReader:
 
         return fonts
 
-    def _parse_slide_rels(self, rels_xml: bytes, slide_target_relative: str) -> dict[str, dict[str, Any]]:
-        """A slide's rels by rId; ``target`` is absolute in the package, ``raw`` is as written."""
+    def _parse_rels(self, rels_xml: bytes, folder: str) -> dict[str, dict[str, Any]]:
+        """A part's rels by rId; ``target`` is resolved from its folder, ``raw`` is as written."""
         if rels_xml == b"":
             return {}
         root = _parse_xml(rels_xml)
         if root is None:
             return {}
 
-        slide_dir_abs = "ppt/" + _dirname(slide_target_relative)
         rels: dict[str, dict[str, Any]] = {}
         for r in _descendants(root, "Relationship"):
             rels[_at(r, "Id") or ""] = {
                 "type": _at(r, "Type") or "",
-                "target": self._resolve_rel_target(slide_dir_abs, _at(r, "Target") or ""),
+                "target": self._resolve_rel_target(folder, _at(r, "Target") or ""),
                 "raw": _at(r, "Target") or "",
                 "external": _at(r, "TargetMode") == "External",
             }
@@ -622,11 +639,36 @@ class PptxReader:
         Any other is ``blank``, because a layout of another program places things,
         and ours do not. Mirrors PHP ``PptxReader::layoutName``.
         """
-        rel = next((r for r in self._current_slide_rels.values() if r["type"].endswith("/slideLayout")), None)
-        xml = self._get_part(rel["target"]) if rel is not None else None
-        root = _parse_xml(xml) if xml is not None else None
+        root = self._tree(_related(self._current_slide_rels, "/slideLayout"))
         name, kind = _LAYOUTS.get(_attr(_el(root, "cSld"), "name"), ("blank", ""))
         return name if kind == _attr(root, "type") else "blank"
+
+    def _colors_of_layout(self) -> tuple[ThemeColors, dict[str, str]]:
+        """What colour names mean on a slide with the current one's layout.
+
+        The colours of its master's theme, and the master's colour map unless the
+        layout has its own.
+        """
+        layout = _related(self._current_slide_rels, "/slideLayout")
+        if layout not in self._layout_colors:
+            master = _related(self._rels_of(layout), "/slideMaster")
+            theme = _related(self._rels_of(master), "/theme")
+            own = _map_override(self._tree(layout))
+            self._layout_colors[layout] = (
+                ThemeColors(self._tree(theme)),
+                color_map(own if own is not None else _el(self._tree(master), "clrMap")),
+            )
+        return self._layout_colors[layout]
+
+    def _rels_of(self, part: str | None) -> dict[str, dict[str, Any]]:
+        if part is None:
+            return {}
+        folder = _dirname(part)
+        return self._parse_rels(self._get_part(folder + "/_rels/" + _basename(part) + ".rels") or b"", folder)
+
+    def _tree(self, part: str | None) -> _Node | None:
+        xml = self._get_part(part) if part is not None else None
+        return _parse_xml(xml) if xml is not None else None
 
     def _link(self, node: _Node) -> str | None:
         """Where a whole element links to, or None.
@@ -673,6 +715,14 @@ class PptxReader:
         root = _parse_xml(xml)
         if root is None:
             return slide
+
+        # Colours and lengths are made plain first, in the parsed slide itself, so
+        # nothing below has to know what a theme or a slide's width is.
+        own = _map_override(root)
+        if own is not None:
+            self._color_map = color_map(own)
+        self._theme_colors.resolve(root, self._color_map)
+        scale_lengths(root, self._slide_width_emu)
 
         background = self._parse_background(root)
         if background is not None:
@@ -1041,6 +1091,9 @@ class PptxReader:
         root = _parse_xml(xml) if xml is not None else None
         if root is None:
             return None
+
+        own = _el(root, "clrMapOvr")
+        self._theme_colors.resolve(root, self._color_map if own is None else color_map(own))
 
         chart_el = root if root.name == "chart" else _descendant(root, "chart")
         plot_area = _descendant(root, "plotArea")

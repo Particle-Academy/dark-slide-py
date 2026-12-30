@@ -2401,8 +2401,8 @@
       }
     },
     {
-      "name": "table: a rule in a pattern a table has not is solid, and one in a theme colour is not stated",
-      "tree": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id='4' name='g'/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></p:xfrm><a:graphic><a:graphicData uri='http://schemas.openxmlformats.org/drawingml/2006/table'><a:tbl><a:tblPr/><a:tblGrid><a:gridCol w='914400'/><a:gridCol w='914400'/></a:tblGrid><a:tr h='381000'><a:tc><a:txBody><a:bodyPr/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>a</a:t></a:r></a:p></a:txBody><a:tcPr anchor='ctr'><a:lnL w='19050'><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:prstDash val='sysDash'/></a:lnL><a:lnR w='19050'><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:prstDash val='sysDash'/></a:lnR><a:lnT w='19050'><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:prstDash val='sysDash'/></a:lnT><a:lnB w='19050'><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:prstDash val='sysDash'/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>b</a:t></a:r></a:p></a:txBody><a:tcPr anchor='ctr'><a:lnL w='9525'><a:solidFill><a:schemeClr val='tx1'/></a:solidFill></a:lnL></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "name": "table: a rule in a pattern a table has not is solid, and one in a colour that cannot be worked out is not stated",
+      "tree": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id='4' name='g'/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></p:xfrm><a:graphic><a:graphicData uri='http://schemas.openxmlformats.org/drawingml/2006/table'><a:tbl><a:tblPr/><a:tblGrid><a:gridCol w='914400'/><a:gridCol w='914400'/></a:tblGrid><a:tr h='381000'><a:tc><a:txBody><a:bodyPr/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>a</a:t></a:r></a:p></a:txBody><a:tcPr anchor='ctr'><a:lnL w='19050'><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:prstDash val='sysDash'/></a:lnL><a:lnR w='19050'><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:prstDash val='sysDash'/></a:lnR><a:lnT w='19050'><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:prstDash val='sysDash'/></a:lnT><a:lnB w='19050'><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:prstDash val='sysDash'/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>b</a:t></a:r></a:p></a:txBody><a:tcPr anchor='ctr'><a:lnL w='9525'><a:solidFill><a:schemeClr val='phClr'/></a:solidFill></a:lnL></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
       "expect": {
         "has": [
           {
@@ -3038,6 +3038,839 @@
               "duration": 500,
               "byParagraph": true
             }
+          }
+        ]
+      }
+    },
+    {
+      "name": "colour: an accent",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:schemeClr val='accent1'></a:schemeClr></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"
+      },
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "fill": "#4472C4",
+            "stroke": "transparent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "colour: the text colour is the map's, and the theme's system colour",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:schemeClr val='tx1'></a:schemeClr></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"
+      },
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "fill": "#000000",
+            "stroke": "transparent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "colour: the background colour",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:schemeClr val='bg1'></a:schemeClr></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"
+      },
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "fill": "#FFFFFF",
+            "stroke": "transparent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "colour: a colour named by its place in the theme",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:schemeClr val='lt2'></a:schemeClr></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"
+      },
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "fill": "#E7E6E6",
+            "stroke": "transparent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "colour: darker",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:schemeClr val='accent1'><a:lumMod val='75000'/></a:schemeClr></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"
+      },
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "fill": "#2F5597",
+            "stroke": "transparent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "colour: lighter",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:schemeClr val='accent1'><a:lumMod val='40000'/><a:lumOff val='60000'/></a:schemeClr></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"
+      },
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "fill": "#B4C7E7",
+            "stroke": "transparent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "colour: a grey, which has no hue, lighter",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:schemeClr val='tx1'><a:lumMod val='50000'/><a:lumOff val='50000'/></a:schemeClr></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"
+      },
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "fill": "#808080",
+            "stroke": "transparent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "colour: lighter than white is white",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:schemeClr val='bg1'><a:lumOff val='50000'/></a:schemeClr></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"
+      },
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "fill": "#FFFFFF",
+            "stroke": "transparent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "colour: tint",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:schemeClr val='accent1'><a:tint val='40000'/></a:schemeClr></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"
+      },
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "fill": "#CFD5EA",
+            "stroke": "transparent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "colour: shade",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:schemeClr val='accent1'><a:shade val='50000'/></a:schemeClr></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"
+      },
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "fill": "#2F528F",
+            "stroke": "transparent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "colour: see-through",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:schemeClr val='accent2'><a:alpha val='50000'/></a:schemeClr></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"
+      },
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "fill": "rgba(237,125,49,0.5)",
+            "stroke": "transparent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "colour: a colour of its own, darker",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='4472C4'><a:lumMod val='75000'/></a:srgbClr></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"
+      },
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "fill": "#2F5597",
+            "stroke": "transparent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "colour: a system colour",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:sysClr val='windowText' lastClr='102030'/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"
+      },
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "fill": "#102030",
+            "stroke": "transparent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "colour: a system colour the file gives no value for",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:sysClr val='windowText'/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"
+      },
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "fill": null,
+            "stroke": "transparent"
+          }
+        ],
+        "settles": false
+      }
+    },
+    {
+      "name": "colour: a change we do not know leaves a theme colour unread",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:schemeClr val='accent1'><a:satMod val='120000'/></a:schemeClr></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"
+      },
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "fill": null,
+            "stroke": "transparent"
+          }
+        ],
+        "settles": false
+      }
+    },
+    {
+      "name": "colour: and a colour of its own as it was",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='4472C4'><a:satMod val='120000'/></a:srgbClr></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"
+      },
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "fill": "#4472C4",
+            "stroke": "transparent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "colour: a name the theme has not",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:schemeClr val='accent9'></a:schemeClr></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"
+      },
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "fill": null,
+            "stroke": "transparent"
+          }
+        ],
+        "settles": false
+      }
+    },
+    {
+      "name": "colour: a placeholder for another colour",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:schemeClr val='phClr'></a:schemeClr></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"
+      },
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "fill": null,
+            "stroke": "transparent"
+          }
+        ],
+        "settles": false
+      }
+    },
+    {
+      "name": "colour: a slide with a map of its own",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:schemeClr val='tx1'></a:schemeClr></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "tail": "<p:clrMapOvr><a:overrideClrMapping bg1='dk1' tx1='lt1' bg2='dk2' tx2='lt2' accent1='accent2' accent2='accent1' accent3='accent3' accent4='accent4' accent5='accent5' accent6='accent6' hlink='hlink' folHlink='folHlink'/></p:clrMapOvr>",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"
+      },
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "fill": "#FFFFFF",
+            "stroke": "transparent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "colour: its accents too",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:schemeClr val='accent1'></a:schemeClr></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "tail": "<p:clrMapOvr><a:overrideClrMapping bg1='dk1' tx1='lt1' bg2='dk2' tx2='lt2' accent1='accent2' accent2='accent1' accent3='accent3' accent4='accent4' accent5='accent5' accent6='accent6' hlink='hlink' folHlink='folHlink'/></p:clrMapOvr>",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"
+      },
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "fill": "#ED7D31",
+            "stroke": "transparent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "colour: its map does not move the theme's own names",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:schemeClr val='dk1'></a:schemeClr></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "tail": "<p:clrMapOvr><a:overrideClrMapping bg1='dk1' tx1='lt1' bg2='dk2' tx2='lt2' accent1='accent2' accent2='accent1' accent3='accent3' accent4='accent4' accent5='accent5' accent6='accent6' hlink='hlink' folHlink='folHlink'/></p:clrMapOvr>",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"
+      },
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "fill": "#000000",
+            "stroke": "transparent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "colour: a slide that says it keeps the master's map",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:schemeClr val='tx1'></a:schemeClr></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "tail": "<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"
+      },
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "fill": "#000000",
+            "stroke": "transparent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "colour: a layout with a map of its own",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:schemeClr val='tx1'></a:schemeClr></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>",
+        "ppt/slideLayouts/slideLayout1.xml": "<p:sldLayout xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main'><p:cSld name='Blank'><p:spTree/></p:cSld><p:clrMapOvr><a:overrideClrMapping bg1='dk1' tx1='lt1' bg2='dk2' tx2='lt2' accent1='accent2' accent2='accent1' accent3='accent3' accent4='accent4' accent5='accent5' accent6='accent6' hlink='hlink' folHlink='folHlink'/></p:clrMapOvr></p:sldLayout>"
+      },
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "fill": "#FFFFFF",
+            "stroke": "transparent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "colour: a master with no map",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:schemeClr val='tx1'></a:schemeClr></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>",
+        "ppt/slideMasters/slideMaster1.xml": "<p:sldMaster xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main'/>"
+      },
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "fill": null,
+            "stroke": "transparent"
+          }
+        ],
+        "settles": false
+      }
+    },
+    {
+      "name": "colour: a master that is not there to read",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:schemeClr val='accent1'></a:schemeClr></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>",
+        "ppt/slideMasters/slideMaster1.xml": "<p:sldMaster"
+      },
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "fill": null,
+            "stroke": "transparent"
+          }
+        ],
+        "settles": false
+      }
+    },
+    {
+      "name": "colour: of text, of a box and its rule",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='t'/><p:cNvSpPr txBox='1'/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:schemeClr val='bg2'></a:schemeClr></a:solidFill><a:ln w='9525'><a:solidFill><a:schemeClr val='accent1'></a:schemeClr></a:solidFill></a:ln></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr sz='1050'><a:solidFill><a:schemeClr val='tx2'></a:schemeClr></a:solidFill></a:rPr><a:t>x</a:t></a:r></a:p></p:txBody></p:sp>",
+      "expect": {
+        "has": [
+          {
+            "type": "text",
+            "content": "x",
+            "style": {
+              "fontSize": 28,
+              "color": "#44546A",
+              "fill": "#E7E6E6",
+              "border": {
+                "width": 2,
+                "color": "#4472C4"
+              }
+            }
+          }
+        ]
+      },
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"
+      }
+    },
+    {
+      "name": "colour: of a background",
+      "tree": "",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"
+      },
+      "background": "<p:bg><p:bgPr><a:solidFill><a:schemeClr val='accent1'><a:lumMod val='75000'/></a:schemeClr></a:solidFill><a:effectLst/></p:bgPr></p:bg>",
+      "expect": {
+        "slide": {
+          "background": {
+            "color": "#2F5597"
+          }
+        }
+      }
+    },
+    {
+      "name": "colour: of a gradient background",
+      "tree": "",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"
+      },
+      "background": "<p:bg><p:bgPr><a:gradFill><a:gsLst><a:gs pos='0'><a:schemeClr val='accent1'></a:schemeClr></a:gs><a:gs pos='100000'><a:schemeClr val='accent2'></a:schemeClr></a:gs></a:gsLst><a:lin ang='5400000'/></a:gradFill><a:effectLst/></p:bgPr></p:bg>",
+      "expect": {
+        "slide": {
+          "background": {
+            "gradient": "linear-gradient(180deg, #4472c4 0%, #ed7d31 100%)"
+          }
+        }
+      }
+    },
+    {
+      "name": "colour: of a table's cells",
+      "tree": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id='4' name='g'/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></p:xfrm><a:graphic><a:graphicData uri='http://schemas.openxmlformats.org/drawingml/2006/table'><a:tbl><a:tblPr/><a:tblGrid><a:gridCol w='914400'/><a:gridCol w='914400'/></a:tblGrid><a:tr h='381000'><a:tc><a:txBody><a:bodyPr/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>a</a:t></a:r></a:p></a:txBody><a:tcPr anchor='ctr'><a:solidFill><a:schemeClr val='accent1'></a:schemeClr></a:solidFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>b</a:t></a:r></a:p></a:txBody><a:tcPr anchor='ctr'><a:solidFill><a:schemeClr val='accent1'></a:schemeClr></a:solidFill></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"
+      },
+      "expect": {
+        "has": [
+          {
+            "rows": [
+              {
+                "col1": {
+                  "text": "a",
+                  "fill": "#4472C4"
+                },
+                "col2": {
+                  "text": "b",
+                  "fill": "#4472C4"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "colour: of a chart's series",
+      "tree": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id='4' name='g'/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></p:xfrm><a:graphic><a:graphicData uri='http://schemas.openxmlformats.org/drawingml/2006/chart'><c:chart xmlns:c='http://schemas.openxmlformats.org/drawingml/2006/chart' r:id='rId7'/></a:graphicData></a:graphic></p:graphicFrame>",
+      "rels": [
+        {
+          "id": "rId7",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart",
+          "target": "../charts/chart1.xml"
+        }
+      ],
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>",
+        "ppt/charts/chart1.xml": "<c:chartSpace xmlns:c='http://schemas.openxmlformats.org/drawingml/2006/chart' xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main'><c:chart><c:plotArea><c:barChart><c:ser><c:spPr><a:solidFill><a:schemeClr val='accent2'></a:schemeClr></a:solidFill></c:spPr><c:val><c:numLit><c:ptCount val='1'/><c:pt idx='0'><c:v>7</c:v></c:pt></c:numLit></c:val></c:ser></c:barChart></c:plotArea></c:chart></c:chartSpace>"
+      },
+      "expect": {
+        "has": [
+          {
+            "option": {
+              "xAxis": {
+                "type": "category",
+                "data": []
+              },
+              "yAxis": {
+                "type": "value"
+              },
+              "series": [
+                {
+                  "type": "bar",
+                  "itemStyle": {
+                    "color": "#ED7D31"
+                  },
+                  "data": [
+                    7
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "settles": false
+      }
+    },
+    {
+      "name": "colour: of a chart with a map of its own",
+      "tree": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id='4' name='g'/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></p:xfrm><a:graphic><a:graphicData uri='http://schemas.openxmlformats.org/drawingml/2006/chart'><c:chart xmlns:c='http://schemas.openxmlformats.org/drawingml/2006/chart' r:id='rId7'/></a:graphicData></a:graphic></p:graphicFrame>",
+      "rels": [
+        {
+          "id": "rId7",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart",
+          "target": "../charts/chart1.xml"
+        }
+      ],
+      "parts": {
+        "ppt/theme/theme1.xml": "<a:theme xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' name='Office'><a:themeElements><a:clrScheme name='Office'><a:dk1><a:sysClr val='windowText' lastClr='000000'/></a:dk1><a:lt1><a:sysClr val='window' lastClr='FFFFFF'/></a:lt1><a:dk2><a:srgbClr val='44546A'/></a:dk2><a:lt2><a:srgbClr val='E7E6E6'/></a:lt2><a:accent1><a:srgbClr val='4472C4'/></a:accent1><a:accent2><a:srgbClr val='ED7D31'/></a:accent2><a:accent3><a:srgbClr val='A5A5A5'/></a:accent3><a:accent4><a:srgbClr val='FFC000'/></a:accent4><a:accent5><a:srgbClr val='5B9BD5'/></a:accent5><a:accent6><a:srgbClr val='70AD47'/></a:accent6><a:hlink><a:srgbClr val='0563C1'/></a:hlink><a:folHlink><a:srgbClr val='954F72'/></a:folHlink></a:clrScheme><a:fontScheme name='Office'><a:majorFont><a:latin typeface='Calibri'/></a:majorFont><a:minorFont><a:latin typeface='Calibri'/></a:minorFont></a:fontScheme></a:themeElements></a:theme>",
+        "ppt/charts/chart1.xml": "<c:chartSpace xmlns:c='http://schemas.openxmlformats.org/drawingml/2006/chart' xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main'><c:clrMapOvr bg1='dk1' tx1='lt1' bg2='dk2' tx2='lt2' accent1='accent2' accent2='accent1' accent3='accent3' accent4='accent4' accent5='accent5' accent6='accent6' hlink='hlink' folHlink='folHlink'/><c:chart><c:plotArea><c:barChart><c:ser><c:spPr><a:solidFill><a:schemeClr val='accent2'></a:schemeClr></a:solidFill></c:spPr><c:val><c:numLit><c:ptCount val='1'/><c:pt idx='0'><c:v>7</c:v></c:pt></c:numLit></c:val></c:ser></c:barChart></c:plotArea></c:chart></c:chartSpace>"
+      },
+      "expect": {
+        "has": [
+          {
+            "option": {
+              "xAxis": {
+                "type": "category",
+                "data": []
+              },
+              "yAxis": {
+                "type": "value"
+              },
+              "series": [
+                {
+                  "type": "bar",
+                  "itemStyle": {
+                    "color": "#4472C4"
+                  },
+                  "data": [
+                    7
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "settles": false
+      }
+    },
+    {
+      "name": "slide size: PowerPoint's 13.33 inch slide is our own shape",
+      "tree": "",
+      "parts": {
+        "ppt/presentation.xml": "<p:presentation xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main'><p:sldSz cx=\"12192000\" cy=\"6858000\"/></p:presentation>"
+      },
+      "expect": {
+        "has": [],
+        "deck": {
+          "theme": {
+            "name": "imported",
+            "colors": {
+              "background": "#FFFFFF",
+              "text": "#0F172A",
+              "accent": "#8B5CF6",
+              "muted": "#44546A",
+              "surface": "#E7E6E6"
+            },
+            "fonts": {
+              "heading": "Calibri",
+              "body": "Calibri"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "slide size: a type size is in proportion to the slide",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='t'/><p:cNvSpPr txBox='1'/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='1219200' y='685800'/><a:ext cx='2438400' cy='1371600'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr lIns='121920' rIns='121920' tIns='60960' bIns='60960'/><a:lstStyle/><a:p><a:r><a:rPr lang='en-US' sz='1400'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>x</a:t></a:r></a:p></p:txBody></p:sp>",
+      "parts": {
+        "ppt/presentation.xml": "<p:presentation xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main'><p:sldSz cx=\"12192000\" cy=\"6858000\"/></p:presentation>"
+      },
+      "expect": {
+        "has": [
+          {
+            "x": 0.1,
+            "w": 0.2,
+            "content": "x",
+            "style": {
+              "fontSize": 28,
+              "color": "#111111"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "slide size: so are spacing and letter spacing",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='t'/><p:cNvSpPr txBox='1'/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='1219200' y='685800'/><a:ext cx='2438400' cy='1371600'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr lIns='121920' rIns='121920' tIns='60960' bIns='60960'/><a:lstStyle/><a:p><a:pPr><a:spcBef><a:spcPts val='400'/></a:spcBef><a:spcAft><a:spcPts val='800'/></a:spcAft></a:pPr><a:r><a:rPr lang='en-US' sz='1400' spc='200'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>x</a:t></a:r></a:p></p:txBody></p:sp>",
+      "parts": {
+        "ppt/presentation.xml": "<p:presentation xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main'><p:sldSz cx=\"12192000\" cy=\"6858000\"/></p:presentation>"
+      },
+      "expect": {
+        "has": [
+          {
+            "style": {
+              "fontSize": 28,
+              "color": "#111111",
+              "letterSpacing": 4,
+              "spaceBefore": 8,
+              "spaceAfter": 16
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "slide size: a box that states no insets has them in proportion",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='t'/><p:cNvSpPr txBox='1'/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='1219200' y='685800'/><a:ext cx='2438400' cy='1371600'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang='en-US' sz='1400'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>x</a:t></a:r></a:p></p:txBody></p:sp>",
+      "parts": {
+        "ppt/presentation.xml": "<p:presentation xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main'><p:sldSz cx=\"12192000\" cy=\"6858000\"/></p:presentation>"
+      },
+      "expect": {
+        "has": [
+          {
+            "style": {
+              "fontSize": 28,
+              "color": "#111111",
+              "padding": {
+                "left": 14.4,
+                "right": 14.4,
+                "top": 7.2,
+                "bottom": 7.2
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "slide size: so are its corners and its rule",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='t'/><p:cNvSpPr txBox='1'/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='1219200' y='685800'/><a:ext cx='2438400' cy='1371600'/></a:xfrm><a:prstGeom prst='roundRect'><a:avLst><a:gd name='adj' fmla='val 10000'/></a:avLst></a:prstGeom><a:noFill/><a:ln w='25400'><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill></a:ln></p:spPr><p:txBody><a:bodyPr lIns='121920' rIns='121920' tIns='60960' bIns='60960'/><a:lstStyle/><a:p><a:r><a:rPr lang='en-US' sz='1400'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>x</a:t></a:r></a:p></p:txBody></p:sp>",
+      "parts": {
+        "ppt/presentation.xml": "<p:presentation xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main'><p:sldSz cx=\"12192000\" cy=\"6858000\"/></p:presentation>"
+      },
+      "expect": {
+        "has": [
+          {
+            "style": {
+              "fontSize": 28,
+              "color": "#111111",
+              "radius": 21.6,
+              "border": {
+                "width": 4,
+                "color": "#FF0000"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "slide size: a rule that states no width",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='1219200' y='685800'/><a:ext cx='2438400' cy='1371600'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill></a:ln></p:spPr></p:sp>",
+      "parts": {
+        "ppt/presentation.xml": "<p:presentation xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main'><p:sldSz cx=\"12192000\" cy=\"6858000\"/></p:presentation>"
+      },
+      "expect": {
+        "has": [
+          {
+            "strokeWidth": 1.5,
+            "stroke": "#FF0000"
+          }
+        ]
+      }
+    },
+    {
+      "name": "slide size: a table",
+      "tree": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id='4' name='g'/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></p:xfrm><a:graphic><a:graphicData uri='http://schemas.openxmlformats.org/drawingml/2006/table'><a:tbl><a:tblPr/><a:tblGrid><a:gridCol w='914400'/><a:gridCol w='914400'/></a:tblGrid><a:tr h='508000'><a:tc><a:txBody><a:bodyPr/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>a</a:t></a:r></a:p></a:txBody><a:tcPr anchor='ctr' marL='121920' marR='121920' marT='60960' marB='60960'><a:lnL w='25400'><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill></a:lnL></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "parts": {
+        "ppt/presentation.xml": "<p:presentation xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main'><p:sldSz cx=\"12192000\" cy=\"6858000\"/></p:presentation>"
+      },
+      "expect": {
+        "has": [
+          {
+            "style": {
+              "stripe": false,
+              "color": "#111111",
+              "fontSize": 21,
+              "header": false,
+              "borders": {
+                "left": {
+                  "width": 4,
+                  "color": "#FF0000"
+                },
+                "right": {
+                  "width": 2,
+                  "color": "#D9DEE4"
+                },
+                "top": {
+                  "width": 2,
+                  "color": "#D9DEE4"
+                },
+                "bottom": {
+                  "width": 2,
+                  "color": "#D9DEE4"
+                }
+              }
+            }
+          }
+        ],
+        "settles": false
+      }
+    },
+    {
+      "name": "slide size: a table cell that states nothing",
+      "tree": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id='4' name='g'/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></p:xfrm><a:graphic><a:graphicData uri='http://schemas.openxmlformats.org/drawingml/2006/table'><a:tbl><a:tblPr/><a:tblGrid><a:gridCol w='914400'/><a:gridCol w='914400'/></a:tblGrid><a:tr h='508000'><a:tc><a:txBody><a:bodyPr/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>a</a:t></a:r></a:p></a:txBody></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "parts": {
+        "ppt/presentation.xml": "<p:presentation xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main'><p:sldSz cx=\"12192000\" cy=\"6858000\"/></p:presentation>"
+      },
+      "expect": {
+        "has": [
+          {
+            "style": {
+              "stripe": false,
+              "color": "#111111",
+              "fontSize": 21,
+              "header": false,
+              "anchor": "top",
+              "padding": {
+                "left": 14.4,
+                "right": 14.4,
+                "top": 7.2,
+                "bottom": 7.2
+              }
+            }
+          }
+        ],
+        "settles": false
+      }
+    },
+    {
+      "name": "slide size: a heading over its text",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='t'/><p:cNvSpPr txBox='1'/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='1219200' y='685800'/><a:ext cx='2438400' cy='1371600'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr lIns='121920' rIns='121920' tIns='60960' bIns='60960'/><a:lstStyle/><a:p><a:r><a:rPr lang='en-US' sz='2520' b='1'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>T</a:t></a:r></a:p><a:p><a:r><a:rPr lang='en-US' sz='1400'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>x</a:t></a:r></a:p></p:txBody></p:sp>",
+      "parts": {
+        "ppt/presentation.xml": "<p:presentation xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main'><p:sldSz cx=\"12192000\" cy=\"6858000\"/></p:presentation>"
+      },
+      "expect": {
+        "has": [
+          {
+            "content": "# T\nx",
+            "style": {
+              "fontSize": 28,
+              "color": "#111111"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "slide size: a 4:3 slide of 10 inches keeps its lengths and its shape",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='t'/><p:cNvSpPr txBox='1'/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>x</a:t></a:r></a:p></p:txBody></p:sp>",
+      "parts": {
+        "ppt/presentation.xml": "<p:presentation xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main'><p:sldSz cx=\"9144000\" cy=\"6858000\"/></p:presentation>"
+      },
+      "expect": {
+        "has": [
+          {
+            "style": {
+              "fontSize": 28,
+              "color": "#111111"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "slide size: a 4:3 slide of 13.33 inches keeps its shape",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='t'/><p:cNvSpPr txBox='1'/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='1219200' y='685800'/><a:ext cx='2438400' cy='1371600'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr lIns='121920' rIns='121920' tIns='60960' bIns='60960'/><a:lstStyle/><a:p><a:r><a:rPr lang='en-US' sz='1400'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>x</a:t></a:r></a:p></p:txBody></p:sp>",
+      "parts": {
+        "ppt/presentation.xml": "<p:presentation xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main'><p:sldSz cx=\"12192000\" cy=\"9144000\"/></p:presentation>"
+      },
+      "expect": {
+        "has": [
+          {
+            "style": {
+              "fontSize": 28,
+              "color": "#111111"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "slide size: a length past what a number may be",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='t'/><p:cNvSpPr txBox='1'/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='1219200' y='685800'/><a:ext cx='2438400' cy='1371600'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr lIns='121920' rIns='121920' tIns='60960' bIns='60960'/><a:lstStyle/><a:p><a:r><a:rPr lang='en-US' sz='999999999'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>x</a:t></a:r></a:p></p:txBody></p:sp>",
+      "parts": {
+        "ppt/presentation.xml": "<p:presentation xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main'><p:sldSz cx=\"1\" cy=\"1\"/></p:presentation>"
+      },
+      "expect": {
+        "has": [
+          {
+            "content": "x"
           }
         ]
       }
