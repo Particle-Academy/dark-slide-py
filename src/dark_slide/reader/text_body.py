@@ -44,7 +44,7 @@ def read_text(body: Node | None, mono: str) -> dict[str, Any] | None:
     """
     if body is None:
         return None
-    paragraphs = [_paragraph(p, mono) for p in body.children if p.name == "p"]
+    paragraphs = [line for p in body.children if p.name == "p" for line in _lines(p, mono)]
 
     # A box set in a mono face throughout is a box with that typeface, not a box
     # of code spans, which the writer sets in the deck's own mono face and colours.
@@ -104,19 +104,28 @@ def _shared(items: list[dict[str, Any]], key: str) -> Any:
     return first if all(item[key] == first for item in items) else None
 
 
-def _paragraph(p: Node, mono: str) -> _Paragraph:
+def _lines(p: Node, mono: str) -> list[_Paragraph]:
+    """A paragraph's lines, each as a paragraph.
+
+    A deck has no other way to say that a line ends. Only the first carries the
+    list marker. A field is the text it shows.
+    """
     p_pr = el(p, "pPr")
-    runs: list[_Run] = []
+    lines: list[list[_Run]] = [[]]
     end: Node | None = None
     for child in p.children:
-        if child.name == "r":
+        if child.name in ("r", "fld"):
             t = el(child, "t")
-            runs.append(_run(el(child, "rPr"), deep_text(t) if t is not None else "", mono))
+            lines[-1].append(_run(el(child, "rPr"), deep_text(t) if t is not None else "", mono))
+        elif child.name == "br":
+            # Without words, how they would look is all there is to read.
+            if not lines[-1]:
+                lines[-1].append(_run(el(child, "rPr"), "", mono))
+            lines.append([])
         elif child.name == "endParaRPr":
             end = child
-    # Without words, how they would look is all there is to read.
-    if not runs and end is not None:
-        runs.append(_run(end, "", mono))
+    if not lines[-1] and end is not None:
+        lines[-1].append(_run(end, "", mono))
 
     # A list by its character, by numbers, or (as the writer says it) with no
     # marker. `marker` is None for a character we could not repeat.
@@ -134,15 +143,16 @@ def _paragraph(p: Node, mono: str) -> _Paragraph:
     elif el(p_pr, "buNone") is not None and attr(p_pr, "indent") == "-228600" and attr(p_pr, "marL") == "228600":
         listed = marker = "none"
 
-    return {
+    look = {
         "list": listed,
         "marker": marker,
         "line": number(el(el(p_pr, "lnSpc"), "spcPct"), "val"),
         "before": number(el(el(p_pr, "spcBef"), "spcPts"), "val"),
         "after": number(el(el(p_pr, "spcAft"), "spcPts"), "val"),
         "algn": attr(p_pr, "algn"),
-        "runs": runs,
     }
+    after = {**look, "list": None, "marker": None}
+    return [{**(after if i else look), "runs": runs} for i, runs in enumerate(lines)]
 
 
 def _run(r_pr: Node | None, text: str, mono: str) -> _Run:

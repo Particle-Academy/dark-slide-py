@@ -2857,6 +2857,190 @@
         ],
         "settles": false
       }
+    },
+    {
+      "name": "breaks: a line break inside a paragraph",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='t'/><p:cNvSpPr txBox='1'/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>one</a:t></a:r><a:br><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr></a:br><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>two</a:t></a:r></a:p><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>three</a:t></a:r></a:p></p:txBody></p:sp>",
+      "expect": {
+        "has": [
+          {
+            "type": "text",
+            "content": "one\ntwo\nthree",
+            "format": "plain",
+            "style": {
+              "fontSize": 28,
+              "color": "#111111"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "breaks: two in a row leave an empty line",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='t'/><p:cNvSpPr txBox='1'/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>one</a:t></a:r><a:br><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr></a:br><a:br><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr></a:br><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>two</a:t></a:r></a:p></p:txBody></p:sp>",
+      "expect": {
+        "has": [
+          {
+            "type": "text",
+            "content": "one\n\ntwo"
+          }
+        ]
+      }
+    },
+    {
+      "name": "breaks: at the start and at the end",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='t'/><p:cNvSpPr txBox='1'/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:br><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr></a:br><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>one</a:t></a:r><a:br><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr></a:br></a:p></p:txBody></p:sp>",
+      "expect": {
+        "has": [
+          {
+            "type": "text",
+            "content": "\none\n"
+          }
+        ]
+      }
+    },
+    {
+      "name": "breaks: without a look of its own",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='t'/><p:cNvSpPr txBox='1'/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>one</a:t></a:r><a:br/><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>two</a:t></a:r></a:p></p:txBody></p:sp>",
+      "expect": {
+        "has": [
+          {
+            "type": "text",
+            "content": "one\ntwo",
+            "style": {
+              "fontSize": 28,
+              "color": "#111111"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "breaks: bold goes on after it",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='t'/><p:cNvSpPr txBox='1'/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>a </a:t></a:r><a:r><a:rPr lang='en-US' sz='1050' b='1'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>b</a:t></a:r><a:br><a:rPr lang='en-US' sz='1050' b='1'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr></a:br><a:r><a:rPr lang='en-US' sz='1050' b='1'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>c</a:t></a:r><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t> d</a:t></a:r></a:p></p:txBody></p:sp>",
+      "expect": {
+        "has": [
+          {
+            "type": "text",
+            "content": "a **b**\n**c** d",
+            "format": "markdown"
+          }
+        ]
+      }
+    },
+    {
+      "name": "breaks: inside a list item the rest stands under it",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='t'/><p:cNvSpPr txBox='1'/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:pPr marL='285750' indent='-285750'><a:buFont typeface='Arial'/><a:buChar char='&#8226;'/></a:pPr><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>one</a:t></a:r><a:br><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr></a:br><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>more</a:t></a:r></a:p><a:p><a:pPr marL='285750' indent='-285750'><a:buFont typeface='Arial'/><a:buChar char='&#8226;'/></a:pPr><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>two</a:t></a:r></a:p></p:txBody></p:sp>",
+      "expect": {
+        "has": [
+          {
+            "type": "text",
+            "content": "- one\nmore\n- two",
+            "format": "markdown"
+          }
+        ]
+      }
+    },
+    {
+      "name": "breaks: a heading over two lines",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='t'/><p:cNvSpPr txBox='1'/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang='en-US' sz='1890' b='1'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>Big</a:t></a:r><a:br><a:rPr lang='en-US' sz='1890' b='1'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr></a:br><a:r><a:rPr lang='en-US' sz='1890' b='1'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>Title</a:t></a:r></a:p><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>body</a:t></a:r></a:p></p:txBody></p:sp>",
+      "expect": {
+        "has": [
+          {
+            "type": "text",
+            "content": "# Big\n# Title\nbody",
+            "format": "markdown",
+            "style": {
+              "fontSize": 28,
+              "color": "#111111"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "breaks: line height is every line's",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='t'/><p:cNvSpPr txBox='1'/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:lnSpc><a:spcPct val='150000'/></a:lnSpc></a:pPr><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>one</a:t></a:r><a:br><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr></a:br><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>two</a:t></a:r></a:p></p:txBody></p:sp>",
+      "expect": {
+        "has": [
+          {
+            "type": "text",
+            "content": "one\ntwo",
+            "style": {
+              "fontSize": 28,
+              "color": "#111111",
+              "lineHeight": 1.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "breaks: in a shape's label",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='t'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>one</a:t></a:r><a:br><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr></a:br><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>two</a:t></a:r></a:p></p:txBody></p:sp>",
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "content": "one\ntwo"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fields: a slide number is the number shown",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='t'/><p:cNvSpPr txBox='1'/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>Page </a:t></a:r><a:fld id='{00000000-0000-0000-0000-000000000001}' type='slidenum'><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>7</a:t></a:fld><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t> of 9</a:t></a:r></a:p></p:txBody></p:sp>",
+      "expect": {
+        "has": [
+          {
+            "type": "text",
+            "content": "Page 7 of 9",
+            "format": "plain"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fields: a bold date",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='t'/><p:cNvSpPr txBox='1'/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>On </a:t></a:r><a:fld id='{00000000-0000-0000-0000-000000000001}' type='datetime1'><a:rPr lang='en-US' sz='1050' b='1'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>1 May</a:t></a:fld></a:p></p:txBody></p:sp>",
+      "expect": {
+        "has": [
+          {
+            "type": "text",
+            "content": "On **1 May**",
+            "format": "markdown"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fields: one that shows nothing",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='t'/><p:cNvSpPr txBox='1'/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>Page</a:t></a:r><a:fld id='{00000000-0000-0000-0000-000000000001}' type='slidenum'><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t></a:t></a:fld></a:p></p:txBody></p:sp>",
+      "expect": {
+        "has": [
+          {
+            "type": "text",
+            "content": "Page"
+          }
+        ]
+      }
+    },
+    {
+      "name": "animation: a build paragraph by paragraph counts paragraphs, not lines",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='t'/><p:cNvSpPr txBox='1'/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>one</a:t></a:r><a:br><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr></a:br><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>two</a:t></a:r></a:p><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>three</a:t></a:r></a:p></p:txBody></p:sp>",
+      "tail": "<p:timing><p:tnLst><p:par><p:cTn id='1' dur='indefinite' restart='never' nodeType='tmRoot'><p:childTnLst><p:seq concurrent='1' nextAc='seek'><p:cTn id='2' dur='indefinite' nodeType='mainSeq'><p:childTnLst><p:par><p:cTn id='3' fill='hold'><p:stCondLst><p:cond delay='indefinite'/></p:stCondLst><p:childTnLst><p:par><p:cTn id='4' fill='hold'><p:stCondLst><p:cond delay='0'/></p:stCondLst><p:childTnLst><p:par><p:cTn id='5' presetID='10' presetClass='entr' presetSubtype='0' fill='hold' nodeType='clickEffect'><p:stCondLst><p:cond delay='0'/></p:stCondLst><p:childTnLst><p:set><p:cBhvr><p:cTn id='9' dur='1' fill='hold'><p:stCondLst><p:cond delay='0'/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid='2'><p:txEl><p:pRg st='0' end='0'/></p:txEl></p:spTgt></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val='visible'/></p:to></p:set><p:animEffect transition='in' filter='fade'><p:cBhvr><p:cTn id='9' dur='500'/><p:tgtEl><p:spTgt spid='2'><p:txEl><p:pRg st='0' end='0'/></p:txEl></p:spTgt></p:tgtEl></p:cBhvr></p:animEffect></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par><p:par><p:cTn id='3' fill='hold'><p:stCondLst><p:cond delay='indefinite'/></p:stCondLst><p:childTnLst><p:par><p:cTn id='4' fill='hold'><p:stCondLst><p:cond delay='0'/></p:stCondLst><p:childTnLst><p:par><p:cTn id='5' presetID='10' presetClass='entr' presetSubtype='0' fill='hold' nodeType='clickEffect'><p:stCondLst><p:cond delay='0'/></p:stCondLst><p:childTnLst><p:set><p:cBhvr><p:cTn id='9' dur='1' fill='hold'><p:stCondLst><p:cond delay='0'/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid='2'><p:txEl><p:pRg st='1' end='1'/></p:txEl></p:spTgt></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val='visible'/></p:to></p:set><p:animEffect transition='in' filter='fade'><p:cBhvr><p:cTn id='9' dur='500'/><p:tgtEl><p:spTgt spid='2'><p:txEl><p:pRg st='1' end='1'/></p:txEl></p:spTgt></p:tgtEl></p:cBhvr></p:animEffect></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst><p:bldLst><p:bldP spid='2' grpId='0' animBg='1'/></p:bldLst></p:timing>",
+      "expect": {
+        "has": [
+          {
+            "animation": {
+              "effect": "fade",
+              "trigger": "on-click",
+              "duration": 500,
+              "byParagraph": true
+            }
+          }
+        ]
+      }
     }
   ]
 }

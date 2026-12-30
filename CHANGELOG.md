@@ -85,6 +85,7 @@ number cannot make a promise the 0.x range does not allow it to keep.
   star and slanted what followed, and an unclosed `**` made the rest of the line
   bold. Now a marker counts only when a partner further on ends it. As in CommonMark, except that `2*3*4` stays a product and `**Label: **value` is still bold. If you relied on an unclosed `**` making the rest of the line bold, close it.
 - Bold text that starts or ends with a space reads with the space outside the markers. It looks the same. Nothing to do.
+- **Line breaks and fields in text are read.** A break inside a paragraph joined the words on either side of it and is now a new line. A field, such as a slide number or a date, was left out and is now the text it showed. Nothing to do.
 
 ## [0.15.3] - 2026-11-10
 

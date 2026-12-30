@@ -229,6 +229,8 @@ def read_bounded(path: str, limit: int) -> bytes:
 
 #: Holds an element's id in the file until its slide has been read; never returned.
 _SHAPE_ID = "#shape"
+#: The same for how many paragraphs it has, which is not how many lines.
+_PARAGRAPHS = "#paragraphs"
 
 #: The names the writer gives its layouts: (layout, the type it gives each).
 _LAYOUTS = {
@@ -254,13 +256,10 @@ _SHAPES = {
 def _with_animations(elements: list[dict[str, Any]], slide: _Node, max_depth: int) -> list[dict[str, Any]]:
     """The elements with their entrance animations, and without the shape ids
     the timing tree names them by."""
-    shapes = [
-        {
-            "spid": element.pop(_SHAPE_ID),
-            "paragraphs": element["content"].count("\n") + 1 if element["type"] == "text" else None,
-        }
-        for element in elements
-    ]
+    shapes = []
+    for element in elements:
+        paragraphs = element.pop(_PARAGRAPHS)
+        shapes.append({"spid": element.pop(_SHAPE_ID), "paragraphs": paragraphs if element["type"] == "text" else None})
     for i, animation in read_animations(slide, shapes, max_depth).items():
         elements[i]["animation"] = animation
     return elements
@@ -731,6 +730,8 @@ class PptxReader:
                     if href is not None:
                         element["href"] = href
                     element[_SHAPE_ID] = _at(_descendant(node, "cNvPr"), "id") or ""
+                    tx_body = _el(node, "txBody")
+                    element[_PARAGRAPHS] = sum(c.name == "p" for c in tx_body.children) if tx_body is not None else 0
                     elements.append(element)
         return elements
 
