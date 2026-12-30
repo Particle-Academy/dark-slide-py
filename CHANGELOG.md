@@ -52,6 +52,10 @@ number cannot make a promise the 0.x range does not allow it to keep.
 - **An empty text box reads as `text` with empty `content`.** It was a rectangle nobody drew. Nothing to do.
 - A size read from a file is the simplest number that writes the same file, so a `fontSize` of 29.01 is now 29. Nothing to do.
 - Characters that would read as markdown are escaped in text read from a file, and only there: `2*3*4` in a file stays `2*3*4` on a slide. Nothing to do.
+- **BREAKING: `direction` means the same everywhere, and the same as in fancy-slides.** `left` = from the left edge, `right` = from the right edge, `up` = from the bottom edge moving up, `down` = from the top edge moving down. In the file a slide transition and a wipe had left and right the wrong way round, and a fly-in had up and down. PowerPoint now plays a deck the way fancy-slides shows it.
+  - What to do: if you chose a direction by how the deck looked in fancy-slides, nothing. If you chose it by how it looked in PowerPoint, swap `left` and `right` on slide transitions and wipes, and `up` and `down` on fly-ins.
+  - A file written by an earlier version still plays in PowerPoint as it always did, and now reads as what it plays: a slide transition written as `left` reads as `right`, a wipe the same, and a fly-in written as `up` reads as `down`. Write such a deck again from its own data, not from the old file, to get the direction you asked for.
+  - A wipe with no direction now comes from the left; it came from the right. A slide transition with none still comes from the right, and reads as `right`.
 
 ### Fixed
 

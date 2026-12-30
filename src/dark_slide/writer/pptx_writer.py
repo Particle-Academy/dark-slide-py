@@ -789,7 +789,9 @@ class PptxWriter:
 
     def _transition_direction(self, direction: Any) -> str:
         name = direction.lower() if isinstance(direction, str) else ""
-        return {"left": "l", "right": "r", "up": "u", "down": "d"}.get(name, "l")
+        # `dir` names the way the slide MOVES; the deck's left and right, the side
+        # it comes from. The default is from the right.
+        return {"left": "r", "up": "u", "down": "d"}.get(name, "l")
 
     # ── Element entrance animations (<p:timing>) ──────────────────────────
 
@@ -990,8 +992,8 @@ class PptxWriter:
 
         attr, from_expr, to_expr = {
             "right": ("ppt_x", "1+#ppt_w/2", "#ppt_x"),
-            "up": ("ppt_y", "0-#ppt_h/2", "#ppt_y"),
-            "down": ("ppt_y", "1+#ppt_h/2", "#ppt_y"),
+            "up": ("ppt_y", "1+#ppt_h/2", "#ppt_y"),  # moving up, so from the bottom
+            "down": ("ppt_y", "0-#ppt_h/2", "#ppt_y"),
         }.get(direction, ("ppt_x", "0-#ppt_w/2", "#ppt_x"))
 
         node_id = self._tn_id
@@ -1044,13 +1046,12 @@ class PptxWriter:
     ) -> str:
         node_set = self._build_visibility_set(spid, paragraph)
 
-        # The filter names the edge the wipe travels FROM, so it is the
-        # opposite of the deck's direction.
+        # The filter names the edge the wipe starts from; up starts from the bottom.
         filter_name = {
-            "right": "wipe(left)",
+            "right": "wipe(right)",
             "up": "wipe(down)",
             "down": "wipe(up)",
-        }.get(direction, "wipe(right)")
+        }.get(direction, "wipe(left)")
 
         node_id = self._tn_id
         self._tn_id += 1

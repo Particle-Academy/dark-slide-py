@@ -62,7 +62,7 @@ def test_a_fade_transition_is_emitted() -> None:
 
 
 def test_slide_transitions_become_a_directional_push() -> None:
-    for direction, code in (("left", "l"), ("right", "r"), ("up", "u"), ("down", "d")):
+    for direction, code in (("left", "r"), ("right", "l"), ("up", "u"), ("down", "d")):
         deck = base_deck()
         deck["slides"][0]["transition"] = {
             "kind": "slide",

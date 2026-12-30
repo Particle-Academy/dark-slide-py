@@ -29,14 +29,15 @@ _MAX_MS = 2147483647
 _MAX_NESTING = 4
 
 _TRIGGERS = {"clickEffect": "on-click", "withEffect": "with-prev", "afterEffect": "after-prev"}
-_PUSHES = {"": "left", "l": "left", "r": "right", "u": "up", "d": "down"}
-#: The filter names the edge the wipe starts from; the deck, the way it travels.
-_WIPES = {"wipe(right)": "left", "wipe(left)": "right", "wipe(down)": "up", "wipe(up)": "down"}
+# The file names the way the slide moves; the deck's left and right, the side it comes from.
+_PUSHES = {"": "right", "l": "right", "r": "left", "u": "up", "d": "down"}
+#: The filter names the edge the wipe starts from; up is from the bottom.
+_WIPES = {"wipe(left)": "left", "wipe(right)": "right", "wipe(down)": "up", "wipe(up)": "down"}
 _FLIGHTS = {
     ("ppt_x", "0-#ppt_w/2", "#ppt_x"): "left",
     ("ppt_x", "1+#ppt_w/2", "#ppt_x"): "right",
-    ("ppt_y", "0-#ppt_h/2", "#ppt_y"): "up",
-    ("ppt_y", "1+#ppt_h/2", "#ppt_y"): "down",
+    ("ppt_y", "1+#ppt_h/2", "#ppt_y"): "up",
+    ("ppt_y", "0-#ppt_h/2", "#ppt_y"): "down",
 }
 
 Build = dict[str, Any]

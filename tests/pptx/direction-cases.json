@@ -1,0 +1,98 @@
+{
+  "about": "What each direction means: the side of the slide it comes from, and what the file then holds. `slide` is a slide's transition, the others are entrance animations. `dir` of a push names the way the slide moves, so it is the opposite side; the filter of a wipe names the edge it starts from. A null direction is one left out, and `read` what comes back for it. Shared by the PHP, Node and Python engines; the copies must stay the same.",
+  "cases": [
+    {
+      "effect": "slide",
+      "direction": "left",
+      "from": "left",
+      "file": "<p:push dir=\"r\"/>"
+    },
+    {
+      "effect": "slide",
+      "direction": "right",
+      "from": "right",
+      "file": "<p:push dir=\"l\"/>"
+    },
+    {
+      "effect": "slide",
+      "direction": "up",
+      "from": "bottom",
+      "file": "<p:push dir=\"u\"/>"
+    },
+    {
+      "effect": "slide",
+      "direction": "down",
+      "from": "top",
+      "file": "<p:push dir=\"d\"/>"
+    },
+    {
+      "effect": "slide",
+      "direction": null,
+      "from": "right",
+      "file": "<p:push dir=\"l\"/>",
+      "read": "right"
+    },
+    {
+      "effect": "fly-in",
+      "direction": "left",
+      "from": "left",
+      "file": "<p:attrName>ppt_x</p:attrName></p:attrNameLst></p:cBhvr><p:tavLst><p:tav tm=\"0\"><p:val><p:strVal val=\"0-#ppt_w/2\"/></p:val></p:tav><p:tav tm=\"100000\"><p:val><p:strVal val=\"#ppt_x\"/></p:val></p:tav></p:tavLst>"
+    },
+    {
+      "effect": "fly-in",
+      "direction": "right",
+      "from": "right",
+      "file": "<p:attrName>ppt_x</p:attrName></p:attrNameLst></p:cBhvr><p:tavLst><p:tav tm=\"0\"><p:val><p:strVal val=\"1+#ppt_w/2\"/></p:val></p:tav><p:tav tm=\"100000\"><p:val><p:strVal val=\"#ppt_x\"/></p:val></p:tav></p:tavLst>"
+    },
+    {
+      "effect": "fly-in",
+      "direction": "up",
+      "from": "bottom",
+      "file": "<p:attrName>ppt_y</p:attrName></p:attrNameLst></p:cBhvr><p:tavLst><p:tav tm=\"0\"><p:val><p:strVal val=\"1+#ppt_h/2\"/></p:val></p:tav><p:tav tm=\"100000\"><p:val><p:strVal val=\"#ppt_y\"/></p:val></p:tav></p:tavLst>"
+    },
+    {
+      "effect": "fly-in",
+      "direction": "down",
+      "from": "top",
+      "file": "<p:attrName>ppt_y</p:attrName></p:attrNameLst></p:cBhvr><p:tavLst><p:tav tm=\"0\"><p:val><p:strVal val=\"0-#ppt_h/2\"/></p:val></p:tav><p:tav tm=\"100000\"><p:val><p:strVal val=\"#ppt_y\"/></p:val></p:tav></p:tavLst>"
+    },
+    {
+      "effect": "fly-in",
+      "direction": null,
+      "from": "left",
+      "file": "<p:attrName>ppt_x</p:attrName></p:attrNameLst></p:cBhvr><p:tavLst><p:tav tm=\"0\"><p:val><p:strVal val=\"0-#ppt_w/2\"/></p:val></p:tav><p:tav tm=\"100000\"><p:val><p:strVal val=\"#ppt_x\"/></p:val></p:tav></p:tavLst>",
+      "read": "left"
+    },
+    {
+      "effect": "wipe",
+      "direction": "left",
+      "from": "left",
+      "file": "filter=\"wipe(left)\""
+    },
+    {
+      "effect": "wipe",
+      "direction": "right",
+      "from": "right",
+      "file": "filter=\"wipe(right)\""
+    },
+    {
+      "effect": "wipe",
+      "direction": "up",
+      "from": "bottom",
+      "file": "filter=\"wipe(down)\""
+    },
+    {
+      "effect": "wipe",
+      "direction": "down",
+      "from": "top",
+      "file": "filter=\"wipe(up)\""
+    },
+    {
+      "effect": "wipe",
+      "direction": null,
+      "from": "left",
+      "file": "filter=\"wipe(left)\"",
+      "read": "left"
+    }
+  ]
+}

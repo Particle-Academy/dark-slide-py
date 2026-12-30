@@ -133,6 +133,10 @@ model are **skipped, never raised** — a deck out of
 PowerPoint always contains several, and failing the whole import over one of
 them is the wrong trade for a tool an agent drives.
 
+A `direction`, on a slide transition, a fly-in and a wipe alike, is the side it
+comes from: `left` = from the left edge, `right` = from the right edge, `up` =
+from the bottom edge moving up, `down` = from the top edge moving down.
+
 `read()` is a **pure function of its bytes.** The same `.pptx` read twice — in
 the same second or a year apart, on this machine or another — returns an
 identical structure, down to every generated id, so reads can be stored and

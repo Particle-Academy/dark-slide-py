@@ -217,6 +217,12 @@ class Schema:
     TEXT_FORMATS = ["markdown", "html", "plain"]
 
     SLIDE_TRANSITION_KINDS = ["none", "fade", "slide", "zoom"]
+    #: What a ``direction`` means, for a slide transition and for a fly-in or wipe alike.
+    DIRECTIONS_MEAN = (
+        "The side it comes from: left = from the left edge, right = from the right edge, "
+        "up = from the bottom edge moving up, down = from the top edge moving down. "
+        "Left out, a slide comes from the right and an element from the left."
+    )
     SLIDE_TRANSITION_DIRECTIONS = ["left", "right", "up", "down"]
 
     ANIMATION_EFFECTS = ["fade", "fly-in", "zoom", "wipe"]
@@ -322,6 +328,7 @@ class Schema:
                                     "direction": {
                                         "type": "string",
                                         "enum": Schema.SLIDE_TRANSITION_DIRECTIONS,
+                                        "description": Schema.DIRECTIONS_MEAN,
                                     },
                                 },
                             },
@@ -517,7 +524,11 @@ def _element_json_schema() -> dict[str, Any]:
                 "properties": {
                     "effect": {"type": "string", "enum": Schema.ANIMATION_EFFECTS},
                     "trigger": {"type": "string", "enum": Schema.ANIMATION_TRIGGERS},
-                    "direction": {"type": "string", "enum": Schema.ANIMATION_DIRECTIONS},
+                    "direction": {
+                        "type": "string",
+                        "enum": Schema.ANIMATION_DIRECTIONS,
+                        "description": Schema.DIRECTIONS_MEAN,
+                    },
                     "duration": {"type": "number"},
                     "delay": {"type": "number"},
                     "order": {"type": "number"},

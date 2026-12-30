@@ -54,6 +54,9 @@ payload = dark_slide.to_bytes(result["schema"])
 
 ## Traps
 
+- **`direction` is the side it comes from**, on a slide transition, a fly-in and
+  a wipe alike: `left` = from the left edge, `right` = from the right edge,
+  `up` = from the bottom edge moving up, `down` = from the top edge moving down.
 - **Geometry is `0..1` fractions of the slide**, never pixels or EMU.
 - **`allow_http_images` defaults to `False`.** `data:` URIs, `file://` and
   local paths work; an `http(s)` image needs the write option, because fetching
