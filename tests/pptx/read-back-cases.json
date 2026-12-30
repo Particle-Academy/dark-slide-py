@@ -1,0 +1,209 @@
+{
+  "about": "Slide XML as other programs (and this package) write it, with what read() must make of it. Shared by the PHP, Node and Python engines; the copies must stay the same.",
+  "cases": [
+    {
+      "name": "order: a picture, a table and shapes come back in the order the file draws them",
+      "tree": "<p:pic><p:nvPicPr><p:cNvPr id='2' name='back'></p:cNvPr><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed='rId9'/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom></p:spPr></p:pic><p:sp><p:nvSpPr><p:cNvPr id='3' name='over'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp><p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id='4' name='grid'/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></p:xfrm><a:graphic><a:graphicData uri='http://schemas.openxmlformats.org/drawingml/2006/table'><a:tbl><a:tblPr/><a:tblGrid><a:gridCol w='1828800'/></a:tblGrid><a:tr h='1028700'><a:tc><a:txBody><a:bodyPr/><a:p><a:r><a:rPr lang='en-US' sz='1200'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>cell</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame><p:sp><p:nvSpPr><p:cNvPr id='5' name='top'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp><p:pic><p:nvPicPr><p:cNvPr id='6' name='front'></p:cNvPr><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed='rId9'/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom></p:spPr></p:pic>",
+      "rels": [
+        {
+          "id": "rId9",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image",
+          "target": "../media/image1.png"
+        }
+      ],
+      "media": {
+        "image1.png": "iVBORw0KGgoAAAANSUhEUgAAACAAAAASCAIAAAC1qksFAAAAH0lEQVR42mPQy35GU8QwasGoBaMWjFowasGoBfSwAADIqV3ubMVkQQAAAABJRU5ErkJggg=="
+      },
+      "expect": {
+        "ids": [
+          "back",
+          "over",
+          "grid",
+          "top",
+          "front"
+        ]
+      }
+    },
+    {
+      "name": "order: elements without a name are numbered in that order",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp><p:pic><p:nvPicPr><p:cNvPr id='3' name='p'></p:cNvPr><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed='rId9'/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom></p:spPr></p:pic><p:sp><p:nvSpPr><p:cNvPr id='4'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "rels": [
+        {
+          "id": "rId9",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image",
+          "target": "../media/image1.png"
+        }
+      ],
+      "media": {
+        "image1.png": "iVBORw0KGgoAAAANSUhEUgAAACAAAAASCAIAAAC1qksFAAAAH0lEQVR42mPQy35GU8QwasGoBaMWjFowasGoBfSwAADIqV3ubMVkQQAAAABJRU5ErkJggg=="
+      },
+      "expect": {
+        "ids": [
+          "imported-1-1",
+          "p",
+          "imported-1-2"
+        ]
+      }
+    },
+    {
+      "name": "group: members keep their place in the order and land where the group puts them",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='first'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp><p:grpSp><p:nvGrpSpPr><p:cNvPr id='20' name='Group'/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/><a:chOff x='0' y='0'/><a:chExt cx='200' cy='200'/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id='2' name='inner'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='0' y='0'/><a:ext cx='100' cy='100'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp><p:sp><p:nvSpPr><p:cNvPr id='2' name='inner2'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='100' y='100'/><a:ext cx='100' cy='100'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp></p:grpSp><p:sp><p:nvSpPr><p:cNvPr id='2' name='last'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "expect": {
+        "elements": [
+          {
+            "id": "first",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.2,
+            "h": 0.2,
+            "type": "shape",
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent"
+          },
+          {
+            "id": "inner",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.1,
+            "h": 0.1,
+            "type": "shape",
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent"
+          },
+          {
+            "id": "inner2",
+            "x": 0.2,
+            "y": 0.2,
+            "w": 0.1,
+            "h": 0.1,
+            "type": "shape",
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent"
+          },
+          {
+            "id": "last",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.2,
+            "h": 0.2,
+            "type": "shape",
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "group: a group inside a group is placed by both",
+      "tree": "<p:grpSp><p:nvGrpSpPr><p:cNvPr id='20' name='Group'/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x='0' y='0'/><a:ext cx='9144000' cy='5143500'/><a:chOff x='0' y='0'/><a:chExt cx='100' cy='100'/></a:xfrm></p:grpSpPr><p:grpSp><p:nvGrpSpPr><p:cNvPr id='20' name='Group'/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x='50' y='50'/><a:ext cx='50' cy='50'/><a:chOff x='0' y='0'/><a:chExt cx='100' cy='100'/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id='2' name='deep'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='10' y='10'/><a:ext cx='10' cy='10'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp></p:grpSp></p:grpSp>",
+      "expect": {
+        "elements": [
+          {
+            "id": "deep",
+            "x": 0.55,
+            "y": 0.55,
+            "w": 0.05,
+            "h": 0.05,
+            "type": "shape",
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "group: a group with no size of its own leaves its members where they are",
+      "tree": "<p:grpSp><p:nvGrpSpPr><p:cNvPr id='20' name='G'/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/><p:sp><p:nvSpPr><p:cNvPr id='2' name='plain'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp></p:grpSp><p:grpSp><p:nvGrpSpPr><p:cNvPr id='20' name='Group'/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x='0' y='0'/><a:ext cx='0' cy='0'/><a:chOff x='0' y='0'/><a:chExt cx='0' cy='0'/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id='2' name='zero'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp></p:grpSp>",
+      "expect": {
+        "elements": [
+          {
+            "id": "plain",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.2,
+            "h": 0.2,
+            "type": "shape",
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent"
+          },
+          {
+            "id": "zero",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.2,
+            "h": 0.2,
+            "type": "shape",
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "group: a mirrored group mirrors where its members sit",
+      "tree": "<p:grpSp><p:nvGrpSpPr><p:cNvPr id='20' name='Group'/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm flipH='1' flipV='1'><a:off x='0' y='0'/><a:ext cx='9144000' cy='5143500'/><a:chOff x='0' y='0'/><a:chExt cx='9144000' cy='5143500'/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id='2' name='m'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='0' y='0'/><a:ext cx='914400' cy='514350'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp></p:grpSp>",
+      "expect": {
+        "elements": [
+          {
+            "id": "m",
+            "x": 0.9,
+            "y": 0.9,
+            "w": 0.1,
+            "h": 0.1,
+            "type": "shape",
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "alternate content: only the first branch that can be read is used, once",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='before'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp><mc:AlternateContent><mc:Choice Requires='p14'><p:sp><p:nvSpPr><p:cNvPr id='2' name='choice'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp></mc:Choice><mc:Fallback><p:sp><p:nvSpPr><p:cNvPr id='2' name='fallback'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp></mc:Fallback></mc:AlternateContent><p:sp><p:nvSpPr><p:cNvPr id='2' name='after'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "expect": {
+        "ids": [
+          "before",
+          "choice",
+          "after"
+        ]
+      }
+    },
+    {
+      "name": "alternate content: an unreadable choice falls back",
+      "tree": "<mc:AlternateContent><mc:Choice Requires='p14'><p:contentPart r:id='rId7'/></mc:Choice><mc:Fallback><p:pic><p:nvPicPr><p:cNvPr id='3' name='ink'></p:cNvPr><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed='rId9'/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom></p:spPr></p:pic></mc:Fallback></mc:AlternateContent><p:sp><p:nvSpPr><p:cNvPr id='2' name='after'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "rels": [
+        {
+          "id": "rId9",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image",
+          "target": "../media/image1.png"
+        }
+      ],
+      "media": {
+        "image1.png": "iVBORw0KGgoAAAANSUhEUgAAACAAAAASCAIAAAC1qksFAAAAH0lEQVR42mPQy35GU8QwasGoBaMWjFowasGoBfSwAADIqV3ubMVkQQAAAABJRU5ErkJggg=="
+      },
+      "expect": {
+        "ids": [
+          "ink",
+          "after"
+        ]
+      }
+    },
+    {
+      "name": "order: a connector and unknown elements are passed over",
+      "tree": "<p:cxnSp><p:nvCxnSpPr><p:cNvPr id='8' name='Connector'/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr><p:spPr><a:xfrm><a:off x='0' y='0'/><a:ext cx='10' cy='10'/></a:xfrm><a:prstGeom prst='line'><a:avLst/></a:prstGeom></p:spPr></p:cxnSp><p:somethingNew><p:sp/></p:somethingNew><p:sp><p:nvSpPr><p:cNvPr id='2' name='kept'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='FF0000'/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "expect": {
+        "ids": [
+          "kept"
+        ]
+      }
+    }
+  ]
+}

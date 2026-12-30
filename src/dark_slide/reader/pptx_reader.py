@@ -71,6 +71,7 @@ from ..archive.source_archive import DEFAULTS as SOURCE_ARCHIVE_DEFAULTS, Source
 from ..exceptions import ArchiveRefused
 from ..helpers import emu as Emu
 from ..util import php_float
+from .group_placement import place_in_groups
 
 __all__ = ["PptxReader"]
 
@@ -300,11 +301,39 @@ def read_bounded(path: str) -> bytes:
     return data
 
 
+#: Groups inside groups past this depth are passed over.
+_MAX_GROUP_DEPTH = 32
+
+
+def _angle(xfrm: _Node | None) -> int:
+    """An ``<a:xfrm>``'s rotation in 60000ths of a degree; 0 when absent or not an angle."""
+    rot = _at(xfrm, "rot") or ""
+    return int(rot) if re.fullmatch(r"-?[0-9]{1,9}", rot) else 0
+
+
+def _group_space(group: _Node) -> dict[str, Any]:
+    """A group's box and the space its members are written in. One that states neither changes nothing."""
+    xfrm = _el(_el(group, "grpSpPr"), "xfrm")
+    space: dict[str, Any] = {
+        key: _to_int(_at(_el(xfrm, child), name))
+        for key, child, name in (
+            ("x", "off", "x"), ("y", "off", "y"), ("cx", "ext", "cx"), ("cy", "ext", "cy"),
+            ("chX", "chOff", "x"), ("chY", "chOff", "y"), ("chCx", "chExt", "cx"), ("chCy", "chExt", "cy"),
+        )
+    }
+    space["rot"] = _angle(xfrm)
+    space["flipH"] = _at(xfrm, "flipH") in ("1", "true")
+    space["flipV"] = _at(xfrm, "flipV") in ("1", "true")
+    return space
+
+
 class PptxReader:
     """Read a ``.pptx`` back into the deck schema."""
 
     def __init__(self) -> None:
         self._current_slide_rels: dict[str, dict[str, str]] = {}
+        #: The groups around the element being read, outermost first.
+        self._groups: list[dict[str, Any]] = []
         #: The mono typeface this deck was written with, read back from the
         #: theme's ``<a:extLst>``. Empty when the package does not record one —
         #: anything not written by a current DarkSlide — in which case the name
@@ -597,20 +626,79 @@ class PptxReader:
         if background is not None:
             slide["background"] = background
 
-        for shape in _descendants(root, "sp"):
-            element = self._parse_shape(shape)
-            if element is not None:
-                slide["elements"].append(element)
-        for pic in _descendants(root, "pic"):
-            element = self._parse_pic(pic)
-            if element is not None:
-                slide["elements"].append(element)
-        for frame in _descendants(root, "graphicFrame"):
-            element = self._parse_graphic_frame(frame)
-            if element is not None:
-                slide["elements"].append(element)
+        self._groups = []
+        tree = _el(_el(root, "cSld"), "spTree")
+        if tree is not None:
+            slide["elements"] = self._read_tree(tree)
 
         return slide
+
+    def _read_tree(self, tree: _Node) -> list[dict[str, Any]]:
+        """The elements of a shape tree, in the order the file lists them.
+
+        That is the order they are painted in: the first is at the back. All the
+        kinds are walked together; reading one kind after another put every
+        picture on top of every shape. Mirrors PHP ``PptxReader::readTree``.
+
+        A group's members are read in its place. Where the file offers
+        alternatives, the first one that gives an element is used and the rest
+        are not, because they are the same thing drawn again.
+
+        Passed over: connectors, ink, and groups nested deeper than
+        ``_MAX_GROUP_DEPTH``.
+        """
+        elements: list[dict[str, Any]] = []
+        for node in tree.children:
+            if node.name == "grpSp":
+                if len(self._groups) < _MAX_GROUP_DEPTH:
+                    self._groups.append(_group_space(node))
+                    elements.extend(self._read_tree(node))
+                    self._groups.pop()
+            elif node.name == "AlternateContent":
+                for branch in node.children:
+                    if branch.name not in ("Choice", "Fallback"):
+                        continue
+                    read = self._read_tree(branch)
+                    if read:
+                        elements.extend(read)
+                        break
+            else:
+                element = None
+                if node.name == "sp":
+                    element = self._parse_shape(node)
+                elif node.name == "pic":
+                    element = self._parse_pic(node)
+                elif node.name == "graphicFrame":
+                    element = self._parse_graphic_frame(node)
+                if element is not None:
+                    elements.append(element)
+        return elements
+
+    def _box_of(self, xfrm: _Node | None) -> dict[str, int] | None:
+        """An element's box on the slide, with every group around it applied, or
+        ``None`` when the element does not state one (it inherits it from a layout)."""
+        offset = _el(xfrm, "off")
+        extent = _el(xfrm, "ext")
+        if offset is None or extent is None:
+            return None
+        return place_in_groups(
+            {
+                "x": _to_int(_at(offset, "x")),
+                "y": _to_int(_at(offset, "y")),
+                "cx": _to_int(_at(extent, "cx")),
+                "cy": _to_int(_at(extent, "cy")),
+                "rot": _angle(xfrm),
+            },
+            self._groups,
+        )
+
+    def _geometry(self, box: dict[str, int]) -> dict[str, float]:
+        return {
+            "x": self._frac_x(box["x"]),
+            "y": self._frac_y(box["y"]),
+            "w": self._frac_x(box["cx"]),
+            "h": self._frac_y(box["cy"]),
+        }
 
     def _parse_background(self, root: _Node) -> dict[str, Any] | None:
         bg_pr: _Node | None = None
@@ -705,22 +793,15 @@ class PptxReader:
         return f"{prefix}{self._slide_number}-{self._slide_fallback_ids}"
 
     def _parse_shape(self, sp: _Node) -> dict[str, Any] | None:
-        xfrm = _descendant(sp, "xfrm")
-        if xfrm is None:
-            return None
-        offset = _el(xfrm, "off")
-        extent = _el(xfrm, "ext")
-        if offset is None or extent is None:
+        box = self._box_of(_descendant(sp, "xfrm"))
+        if box is None:
             return None
 
         c_nv_pr = _descendant(sp, "cNvPr")
         base: dict[str, Any] = {
             "id": (_at(c_nv_pr, "name") if c_nv_pr is not None else None)
             or self._next_fallback_id(),
-            "x": self._frac_x(_to_int(_at(offset, "x"))),
-            "y": self._frac_y(_to_int(_at(offset, "y"))),
-            "w": self._frac_x(_to_int(_at(extent, "cx"))),
-            "h": self._frac_y(_to_int(_at(extent, "cy"))),
+            **self._geometry(box),
         }
 
         t_body = _descendant(sp, "txBody")
@@ -861,12 +942,8 @@ class PptxReader:
         return style
 
     def _parse_pic(self, pic: _Node) -> dict[str, Any] | None:
-        xfrm = _descendant(pic, "xfrm")
-        if xfrm is None:
-            return None
-        offset = _el(xfrm, "off")
-        extent = _el(xfrm, "ext")
-        if offset is None or extent is None:
+        box = self._box_of(_descendant(pic, "xfrm"))
+        if box is None:
             return None
 
         src = ""
@@ -884,28 +961,21 @@ class PptxReader:
             "id": (_at(c_nv_pr, "name") if c_nv_pr is not None else None)
             or self._next_fallback_id(),
             "type": "image",
-            "x": self._frac_x(_to_int(_at(offset, "x"))),
-            "y": self._frac_y(_to_int(_at(offset, "y"))),
-            "w": self._frac_x(_to_int(_at(extent, "cx"))),
-            "h": self._frac_y(_to_int(_at(extent, "cy"))),
+            **self._geometry(box),
             "src": src,
             "fit": "contain",
         }
 
     def _parse_graphic_frame(self, gf: _Node) -> dict[str, Any] | None:
-        xfrm = _descendant(gf, "xfrm")
-        if xfrm is None:
-            return None
-        offset = _el(xfrm, "off")
-        extent = _el(xfrm, "ext")
-        if offset is None or extent is None:
+        box = self._box_of(_descendant(gf, "xfrm"))
+        if box is None:
             return None
 
         tbl = _descendant(gf, "tbl")
         if tbl is None:
             # A chart is read back as its ECharts option; a diagram or an OLE
             # object is recognised as something, modelled as nothing.
-            return self._parse_chart_frame(gf, offset, extent)
+            return self._parse_chart_frame(gf, box)
 
         rows = _descendants(tbl, "tr")
         if not rows:
@@ -1002,10 +1072,7 @@ class PptxReader:
             "id": (_at(c_nv_pr, "name") if c_nv_pr is not None else None)
             or self._next_fallback_id("imported-table-"),
             "type": "table",
-            "x": self._frac_x(_to_int(_at(offset, "x"))),
-            "y": self._frac_y(_to_int(_at(offset, "y"))),
-            "w": self._frac_x(_to_int(_at(extent, "cx"))),
-            "h": self._frac_y(_to_int(_at(extent, "cy"))),
+            **self._geometry(box),
             "columns": columns,
             "rows": body_rows,
             "style": style,
@@ -1054,7 +1121,7 @@ class PptxReader:
             "fontFamily": font_family,
         }
 
-    def _parse_chart_frame(self, gf: _Node, offset: _Node, extent: _Node) -> dict[str, Any] | None:
+    def _parse_chart_frame(self, gf: _Node, box: dict[str, int]) -> dict[str, Any] | None:
         # A native chart, back as the ECharts option that writes it. Mirrors PHP
         # PptxReader::parseChartFrame step for step.
         ref = _descendant(gf, "chart")
@@ -1151,10 +1218,7 @@ class PptxReader:
         return {
             "id": (_at(c_nv_pr, "name") if c_nv_pr is not None else None) or self._next_fallback_id("imported-chart-"),
             "type": "chart",
-            "x": self._frac_x(_to_int(_at(offset, "x"))),
-            "y": self._frac_y(_to_int(_at(offset, "y"))),
-            "w": self._frac_x(_to_int(_at(extent, "cx"))),
-            "h": self._frac_y(_to_int(_at(extent, "cy"))),
+            **self._geometry(box),
             "option": option,
         }
 
