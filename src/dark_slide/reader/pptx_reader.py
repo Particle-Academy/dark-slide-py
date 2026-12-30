@@ -89,6 +89,7 @@ from .nodes import descendants as _descendants
 from .nodes import el as _el
 from .nodes import parse_xml as _parse_xml
 from .pixels import from_emu, simplest
+from .raw_part import raw_attribute, raw_between, raw_tag
 from .slide_motion import read_animations, read_transition
 from .slide_scale import scale_lengths
 from .table_reader import read_table
@@ -462,11 +463,7 @@ class PptxReader:
         if xml is None:
             return ""
 
-        match = re.search(r'<ds:monoFont[^>]*typeface="([^"]*)"', xml)
-        if match is None:
-            return ""
-
-        return unescape(match.group(1))
+        return unescape(raw_attribute(xml, "ds:monoFont", "typeface") or "")
 
     def _get_part(self, name: str) -> bytes | None:
         return self._parts.get(name)
@@ -540,13 +537,13 @@ class PptxReader:
         self._slide_height_emu = Emu.DEFAULT_SLIDE_HEIGHT
 
         xml = self._readable_text("ppt/presentation.xml")
-        tag = re.search(r"<p:sldSz\b[^>]*>", xml) if xml is not None else None
+        tag = raw_tag(xml, "p:sldSz") if xml is not None else None
         if tag is None:
             return
-        cx = re.search(r'\bcx="(\d+)"', tag.group(0))
+        cx = re.search(r'\bcx="(\d+)"', tag)
         if cx is not None and int(cx.group(1)) > 0:
             self._slide_width_emu = int(cx.group(1))
-        cy = re.search(r'\bcy="(\d+)"', tag.group(0))
+        cy = re.search(r'\bcy="(\d+)"', tag)
         if cy is not None and int(cy.group(1)) > 0:
             self._slide_height_emu = int(cy.group(1))
 
@@ -561,17 +558,15 @@ class PptxReader:
         carries. Names and variants only, never the font bytes: a reader's output
         is a deck, and a deck is agent-facing JSON."""
         xml = self._readable_text("ppt/presentation.xml")
-        listing = re.search(r"<p:embeddedFontLst>(.*?)</p:embeddedFontLst>", xml, re.S) if xml is not None else None
-        if listing is None:
-            return []
+        listing = raw_between(xml or "", "<p:embeddedFontLst>", "</p:embeddedFontLst>")
 
         fonts: list[dict[str, Any]] = []
-        for entry in re.findall(r"<p:embeddedFont>(.*?)</p:embeddedFont>", listing.group(1), re.S):
-            face = re.search(r'<p:font\b[^>]*\btypeface="([^"]*)"', entry)
+        for entry in raw_between(listing[0] if listing else "", "<p:embeddedFont>", "</p:embeddedFont>"):
+            face = raw_attribute(entry, "p:font", "typeface")
             if face is None:
                 continue
             fonts.append({
-                "typeface": unescape(face.group(1)),
+                "typeface": unescape(face),
                 "variants": re.findall(r"<p:(regular|bold|italic|boldItalic)\b", entry),
             })
 

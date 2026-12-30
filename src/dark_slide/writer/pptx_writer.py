@@ -111,9 +111,10 @@ _ANCHOR_ATTR = {"top": "t", "middle": "ctr", "bottom": "b"}
 #: ``algn`` on ``<a:pPr>``.
 _ALIGN_ATTR = {"left": "l", "center": "ctr", "right": "r", "justify": "just"}
 
-_GRADIENT = re.compile(r"^linear-gradient\((.+)\)\s*;?\s*$", re.IGNORECASE)
+# Neither _GRADIENT nor _STOP_POS may have two ways to share out one run of spaces: that is quadratic.
+_GRADIENT = re.compile(r"^linear-gradient\((.+)\)\s*(?:;\s*)?$", re.IGNORECASE)
 _DIRECTION_LIKE = re.compile(r"^(?:to\s+|[-+]?[0-9.]+(?:deg|rad|turn|grad)?\s*$)", re.IGNORECASE)
-_STOP_POS = re.compile(r"^(.+?)\s+([0-9.]+%?)\s*$")
+_STOP_POS = re.compile(r"^(.*\S)\s+([0-9.]+%?)\s*$")
 _DEG = re.compile(r"^([-+]?[0-9.]+)deg$", re.IGNORECASE)
 _RAD = re.compile(r"^([-+]?[0-9.]+)rad$", re.IGNORECASE)
 _TURN = re.compile(r"^([-+]?[0-9.]+)turn$", re.IGNORECASE)

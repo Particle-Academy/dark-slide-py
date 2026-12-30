@@ -108,6 +108,18 @@ number cannot make a promise the 0.x range does not allow it to keep.
 - Fly-ins in files saved by LibreOffice are read. Nothing to do.
 - **A slide transition keeps its exact `duration`.** Only slow, medium or fast was written, so 2000 came back as 700 and 500 not at all. The time is now written the way PowerPoint 2010 and later do it, with the old speed beside it for programs that do not know it. Nothing to do.
 
+### Security
+
+- **A long run of text could keep the package busy for a long time.** Two places took
+  quadratic time, so twice the text took four times as long. Every version up to 0.15.3:
+  - Writing a slide whose background gradient has a long run of spaces in it, 14 to 23
+    seconds for 40 KB.
+  - Reading a file that repeats the tag of an embedded font, a minute and a half for
+    200 KB. One that repeats the font list or the slide size was slow too.
+
+  All of them now take well under a second.
+  **What to do:** upgrade. No code changes, and the same files and decks give the same result.
+
 ## [0.15.3] - 2026-11-10
 
 ### Changed

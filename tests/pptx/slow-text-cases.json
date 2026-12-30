@@ -1,0 +1,325 @@
+{
+ "about": "Long text where a pattern could take quadratic time. Reading: `repeat` is planted as often as fits in `characters`, between `before` and `after`, in place of the first `find` in a part of an ordinary package; a `cut` part ends there. `same`: the deck reads as it did without it. Writing: {{long}} is that many spaces. The PHP, Node and Python engines run the same cases.",
+ "characters": 200000,
+ "seconds": 4,
+ "read": [
+  {
+   "name": "spaces in the words of a text box",
+   "part": "ppt/slides/slide1.xml",
+   "find": "</p:spTree>",
+   "before": "<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"n\" descr=\"d\"/><p:cNvSpPr txBox=\"1\"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"9144000\" cy=\"914400\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1800\"><a:solidFill><a:srgbClr val=\"112233\"/></a:solidFill><a:latin typeface=\"Arial\"/></a:rPr><a:t>a",
+   "repeat": " ",
+   "after": "b</a:t></a:r></a:p></p:txBody></p:sp></p:spTree>"
+  },
+  {
+   "name": "stars in the words of a text box",
+   "part": "ppt/slides/slide1.xml",
+   "find": "</p:spTree>",
+   "before": "<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"n\" descr=\"d\"/><p:cNvSpPr txBox=\"1\"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"9144000\" cy=\"914400\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1800\"><a:solidFill><a:srgbClr val=\"112233\"/></a:solidFill><a:latin typeface=\"Arial\"/></a:rPr><a:t>a",
+   "repeat": "*",
+   "after": "b</a:t></a:r></a:p></p:txBody></p:sp></p:spTree>"
+  },
+  {
+   "name": "underscores in the words of a text box",
+   "part": "ppt/slides/slide1.xml",
+   "find": "</p:spTree>",
+   "before": "<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"n\" descr=\"d\"/><p:cNvSpPr txBox=\"1\"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"9144000\" cy=\"914400\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1800\"><a:solidFill><a:srgbClr val=\"112233\"/></a:solidFill><a:latin typeface=\"Arial\"/></a:rPr><a:t>a",
+   "repeat": "_",
+   "after": "b</a:t></a:r></a:p></p:txBody></p:sp></p:spTree>"
+  },
+  {
+   "name": "digits in the words of a text box",
+   "part": "ppt/slides/slide1.xml",
+   "find": "</p:spTree>",
+   "before": "<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"n\" descr=\"d\"/><p:cNvSpPr txBox=\"1\"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"9144000\" cy=\"914400\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1800\"><a:solidFill><a:srgbClr val=\"112233\"/></a:solidFill><a:latin typeface=\"Arial\"/></a:rPr><a:t>a",
+   "repeat": "1",
+   "after": "b</a:t></a:r></a:p></p:txBody></p:sp></p:spTree>"
+  },
+  {
+   "name": "lines of one letter in a text box",
+   "part": "ppt/slides/slide1.xml",
+   "find": "</p:spTree>",
+   "before": "<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"n\" descr=\"d\"/><p:cNvSpPr txBox=\"1\"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"9144000\" cy=\"914400\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1800\"><a:solidFill><a:srgbClr val=\"112233\"/></a:solidFill><a:latin typeface=\"Arial\"/></a:rPr><a:t>",
+   "repeat": "a</a:t></a:r><a:br/><a:r><a:t>",
+   "after": "</a:t></a:r></a:p></p:txBody></p:sp></p:spTree>"
+  },
+  {
+   "name": "spaces in the colour of a text box",
+   "part": "ppt/slides/slide1.xml",
+   "find": "</p:spTree>",
+   "before": "<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"n\" descr=\"d\"/><p:cNvSpPr txBox=\"1\"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"9144000\" cy=\"914400\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1800\"><a:solidFill><a:srgbClr val=\"a",
+   "repeat": " ",
+   "after": "b\"/></a:solidFill><a:latin typeface=\"Arial\"/></a:rPr><a:t>words</a:t></a:r></a:p></p:txBody></p:sp></p:spTree>"
+  },
+  {
+   "name": "spaces in the face of a text box",
+   "part": "ppt/slides/slide1.xml",
+   "find": "</p:spTree>",
+   "before": "<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"n\" descr=\"d\"/><p:cNvSpPr txBox=\"1\"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"9144000\" cy=\"914400\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1800\"><a:solidFill><a:srgbClr val=\"112233\"/></a:solidFill><a:latin typeface=\"a",
+   "repeat": " ",
+   "after": "b\"/></a:rPr><a:t>words</a:t></a:r></a:p></p:txBody></p:sp></p:spTree>"
+  },
+  {
+   "name": "spaces between the attributes of a tag",
+   "part": "ppt/slides/slide1.xml",
+   "find": "</p:spTree>",
+   "before": "<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"n\" descr=\"d\"/><p:cNvSpPr txBox=\"1\"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"9144000\" cy=\"914400\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1800\"",
+   "repeat": " ",
+   "after": "><a:solidFill><a:srgbClr val=\"112233\"/></a:solidFill><a:latin typeface=\"Arial\"/></a:rPr><a:t>words</a:t></a:r></a:p></p:txBody></p:sp></p:spTree>"
+  },
+  {
+   "name": "a comment that repeats the slide size",
+   "part": "ppt/presentation.xml",
+   "find": "<p:sldSz ",
+   "before": "<!-- ",
+   "repeat": "<p:sldSz ",
+   "after": " --><p:sldSz ",
+   "same": true
+  },
+  {
+   "name": "a comment that repeats an embedded font",
+   "part": "ppt/presentation.xml",
+   "find": "</p:presentation>",
+   "before": "<p:embeddedFontLst><p:embeddedFont><!-- ",
+   "repeat": "<p:font ",
+   "after": " --><p:bold r:id=\"rId99\"/></p:embeddedFont></p:embeddedFontLst></p:presentation>",
+   "same": true
+  },
+  {
+   "name": "a comment that opens embedded fonts and never closes one",
+   "part": "ppt/presentation.xml",
+   "find": "</p:presentation>",
+   "before": "<p:embeddedFontLst><!-- ",
+   "repeat": "<p:embeddedFont>",
+   "after": " --></p:embeddedFontLst></p:presentation>",
+   "same": true
+  },
+  {
+   "name": "a comment that opens the font list and never closes it",
+   "part": "ppt/presentation.xml",
+   "find": "</p:presentation>",
+   "before": "<!-- ",
+   "repeat": "<p:embeddedFontLst>",
+   "after": " --></p:presentation>",
+   "same": true
+  },
+  {
+   "name": "a comment that repeats the code typeface",
+   "part": "ppt/theme/theme1.xml",
+   "find": "</a:theme>",
+   "before": "<!-- ",
+   "repeat": "<ds:monoFont ",
+   "after": " --></a:theme>",
+   "same": true
+  },
+  {
+   "name": "a comment of content types",
+   "part": "[Content_Types].xml",
+   "find": "</Types>",
+   "before": "<!-- ",
+   "repeat": "<Override ",
+   "after": " --></Types>",
+   "same": true
+  },
+  {
+   "name": "a tag of one long word",
+   "part": "ppt/slides/slide1.xml",
+   "find": "</p:spTree>",
+   "before": "<p:sp ",
+   "repeat": "a",
+   "after": "",
+   "cut": true
+  },
+  {
+   "name": "a tag that is never closed",
+   "part": "ppt/slides/slide1.xml",
+   "find": "</p:spTree>",
+   "before": "<p:sp ",
+   "repeat": "a=",
+   "after": "",
+   "cut": true
+  },
+  {
+   "name": "tags that are never closed",
+   "part": "ppt/slides/slide1.xml",
+   "find": "</p:spTree>",
+   "before": "",
+   "repeat": "<p:sp ",
+   "after": "",
+   "cut": true
+  },
+  {
+   "name": "an open quote",
+   "part": "ppt/slides/slide1.xml",
+   "find": "</p:spTree>",
+   "before": "<p:sp a=\"",
+   "repeat": "b='",
+   "after": "",
+   "cut": true
+  },
+  {
+   "name": "slide sizes that are never closed",
+   "part": "ppt/presentation.xml",
+   "find": "<p:sldSz ",
+   "before": "",
+   "repeat": "<p:sldSz ",
+   "after": "",
+   "cut": true
+  },
+  {
+   "name": "fonts that are never closed",
+   "part": "ppt/presentation.xml",
+   "find": "</p:presentation>",
+   "before": "<p:embeddedFontLst>",
+   "repeat": "<p:embeddedFont>",
+   "after": "",
+   "cut": true
+  },
+  {
+   "name": "code typefaces that are never closed",
+   "part": "ppt/theme/theme1.xml",
+   "find": "</a:theme>",
+   "before": "",
+   "repeat": "<ds:monoFont typeface=",
+   "after": "",
+   "cut": true
+  },
+  {
+   "name": "overrides that are never closed",
+   "part": "[Content_Types].xml",
+   "find": "</Types>",
+   "before": "",
+   "repeat": "<Override ",
+   "after": "",
+   "cut": true
+  }
+ ],
+ "write": [
+  {
+   "name": "spaces after a gradient's bracket",
+   "deck": {
+    "id": "s",
+    "title": "T",
+    "theme": {
+     "name": "default"
+    },
+    "slides": [
+     {
+      "id": "s1",
+      "layout": "blank",
+      "elements": [],
+      "background": {
+       "type": "gradient",
+       "value": "linear-gradient(90deg, #112233 0%, #445566 100%){{long}}x",
+       "gradient": "linear-gradient(90deg, #112233 0%, #445566 100%){{long}}x",
+       "css": "linear-gradient(90deg, #112233 0%, #445566 100%){{long}}x"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "spaces inside a gradient's stop",
+   "deck": {
+    "id": "s",
+    "title": "T",
+    "theme": {
+     "name": "default"
+    },
+    "slides": [
+     {
+      "id": "s1",
+      "layout": "blank",
+      "elements": [],
+      "background": {
+       "type": "gradient",
+       "value": "linear-gradient(90deg, #112233 0%, #445566{{long}}x)",
+       "gradient": "linear-gradient(90deg, #112233 0%, #445566{{long}}x)",
+       "css": "linear-gradient(90deg, #112233 0%, #445566{{long}}x)"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "spaces before a gradient's direction",
+   "deck": {
+    "id": "s",
+    "title": "T",
+    "theme": {
+     "name": "default"
+    },
+    "slides": [
+     {
+      "id": "s1",
+      "layout": "blank",
+      "elements": [],
+      "background": {
+       "type": "gradient",
+       "value": "linear-gradient(90{{long}}x, #112233, #445566)",
+       "gradient": "linear-gradient(90{{long}}x, #112233, #445566)",
+       "css": "linear-gradient(90{{long}}x, #112233, #445566)"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "spaces in a text element",
+   "deck": {
+    "id": "s",
+    "title": "T",
+    "theme": {
+     "name": "default"
+    },
+    "slides": [
+     {
+      "id": "s1",
+      "layout": "blank",
+      "elements": [
+       {
+        "id": "e",
+        "x": 0.1,
+        "y": 0.1,
+        "w": 0.5,
+        "h": 0.5,
+        "type": "text",
+        "content": "a{{long}}b"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "spaces in a colour",
+   "deck": {
+    "id": "s",
+    "title": "T",
+    "theme": {
+     "name": "default"
+    },
+    "slides": [
+     {
+      "id": "s1",
+      "layout": "blank",
+      "elements": [
+       {
+        "id": "e",
+        "x": 0.1,
+        "y": 0.1,
+        "w": 0.5,
+        "h": 0.5,
+        "type": "text",
+        "content": "a",
+        "style": {
+         "color": "rgba(1{{long}}x"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

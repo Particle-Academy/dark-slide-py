@@ -299,3 +299,12 @@ def test_byparagraph_is_ignored_when_the_flag_is_the_string_zero() -> None:
         )
     ]
     assert "<p:pRg" not in part(deck, "ppt/slides/slide1.xml")
+
+
+def test_states_an_exact_transition_time_only_when_it_is_one_powerpoint_accepts() -> None:
+    for duration, stated in ((0, ["0"]), (1234, ["1234"]), (2147483647, ["2147483647"]), (-1, []), (2147483648, [])):
+        deck = anim_deck()
+        deck["slides"][0]["transition"] = {"kind": "fade", "duration": duration}
+        xml = part(deck, "ppt/slides/slide1.xml")
+        assert re.findall(r'p14:dur="([^"]*)"', xml) == stated, duration
+        assert "<p:transition" in xml
