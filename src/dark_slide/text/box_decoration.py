@@ -29,7 +29,16 @@ from ..helpers import xml as Xml
 from ..helpers.emu import php_round
 from ..util import is_numeric, is_plain_object, php_float, php_string
 
-__all__ = ["ACCENT_GUTTER_PT", "sp_pr", "has_decoration", "body_insets", "round_rect_geometry"]
+__all__ = [
+    "ACCENT_GUTTER_PT",
+    "accent_inset_emu",
+    "accent_stop",
+    "body_insets",
+    "has_decoration",
+    "round_rect_adjust",
+    "round_rect_geometry",
+    "sp_pr",
+]
 
 #: Gap between the accent bar and the text when nothing says otherwise.
 ACCENT_GUTTER_PT = 8.0
@@ -69,11 +78,27 @@ def round_rect_geometry(radius_px: float, width_emu: int, height_emu: int, theme
     Shared by decorated text boxes and ``rounded-rect`` shapes, so the two cannot
     disagree about what a radius means.
     """
-    shorter = max(1, min(width_emu, height_emu))
-    adj = int(php_round(Emu.from_pt(DesignUnits.to_pt(radius_px, theme)) / shorter * 100000))
-    adj = max(0, min(50000, adj))
+    adj = round_rect_adjust(radius_px, width_emu, height_emu, theme)
 
     return f'<a:prstGeom prst="roundRect"><a:avLst><a:gd name="adj" fmla="val {adj}"/></a:avLst></a:prstGeom>'
+
+
+def round_rect_adjust(radius_px: float, width_emu: int, height_emu: int, theme: Any = None) -> int:
+    """That radius as the shape's ``adj``: a share of the shorter side."""
+    shorter = max(1, min(width_emu, height_emu))
+    return max(0, min(50000, int(php_round(Emu.from_pt(DesignUnits.to_pt(radius_px, theme)) / shorter * 100000))))
+
+
+def accent_stop(bar: dict[str, Any], width_emu: int, theme: Any = None) -> int:
+    """Where the bar ends, in 100000ths of the box's width."""
+    bar_emu = Emu.from_pt(_bar_width_pt(bar, theme))
+    pos = int(php_round(bar_emu / width_emu * 100000)) if width_emu > 0 else 1000
+    return max(1, min(99998, pos))
+
+
+def accent_inset_emu(bar: dict[str, Any], theme: Any = None) -> int:
+    """The inset that clears the bar, when the box states no padding."""
+    return Emu.from_pt(_bar_width_pt(bar, theme) + ACCENT_GUTTER_PT)
 
 
 def _fill(style: dict[str, Any], width_emu: int, theme: Any = None) -> str:
@@ -91,9 +116,7 @@ def _fill(style: dict[str, Any], width_emu: int, theme: Any = None) -> str:
     bar_hex = Color.parse(php_string(bar.get("color", "#8B5CF6")), "8B5CF6")[0]
     rest_hex = Color.parse(php_string(fill_value) if has_fill else "#FFFFFF", "FFFFFF")[0]
 
-    bar_emu = Emu.from_pt(_bar_width_pt(bar, theme))
-    pos = int(php_round(bar_emu / width_emu * 100000)) if width_emu > 0 else 1000
-    pos = max(1, min(99998, pos))
+    pos = accent_stop(bar, width_emu, theme)
 
     if bar.get("side", "left") == "right":
         edge = 100000 - pos

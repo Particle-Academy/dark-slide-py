@@ -30,7 +30,8 @@ __all__ = ["InlineRun", "tokenize", "bullet_prefix", "heading_prefix"]
 _WORD_CHAR = re.compile(r"[a-zA-Z0-9_]")
 # No DOTALL: the PHP pattern carries no `s` modifier, and the caller has
 # already split on "\n", so `.` must not cross a line either way.
-_HEADING = re.compile(r"^(#{1,6})\s+(.*)$")
+#: PHP's white space, which has no non-breaking space in it: that makes no heading.
+_HEADING = re.compile(r"^(#{1,6})\s+(.*)$", re.ASCII)
 
 
 class InlineRun(TypedDict):
@@ -113,7 +114,10 @@ def tokenize(text: str) -> list[InlineRun]:
         # `snake_case_names` out of the italic path.
         if (c == "*" or c == "_") and not code:
             prev = text[i - 1] if i > 0 else " "
-            if (italic and _is_word_char(prev)) or not italic:
+            # Closing: after anything but a space. It used to need a letter or a
+            # digit, so `*really!*` and the end of `***both***` left their marker
+            # in the text and the slant ran on to the line's end.
+            if not italic or prev != " ":
                 if not italic:
                     if not _is_word_char(prev) or prev == " ":
                         flush()

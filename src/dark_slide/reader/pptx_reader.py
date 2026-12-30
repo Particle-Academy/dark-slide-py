@@ -1,8 +1,8 @@
 """Best-effort PPTX → Deck reader. A port of PHP ``DarkSlide\\Reader\\PptxReader``.
 
-Deliberately lossy and deliberately quiet. Text, images, shapes and tables come
-back with their geometry; styling fidelity, masters, transitions and animations
-do not. Anything it cannot model is **skipped, never thrown** — a deck that
+Every field the writer expresses and the file holds comes back. In a file from
+another program, masters and effects the deck has no word for do not, and that
+is deliberately quiet: anything it cannot model is **skipped, never thrown** — a deck that
 came from PowerPoint will always contain constructs no reader models, and
 failing the whole import over one of them is the wrong trade for a tool an
 agent drives.
@@ -68,9 +68,14 @@ from ..archive import office_template
 from ..archive.part_xml import is_refused
 from ..archive.source_archive import DEFAULTS as SOURCE_ARCHIVE_DEFAULTS, SourceArchive
 from ..exceptions import ArchiveRefused
+from ..helpers import design_units as DesignUnits
 from ..helpers import emu as Emu
 from ..helpers.image_fit import cover_rect, image_size, same_shape
 from ..util import php_float
+from .code_block import read_code
+from .drawing import attr as _attr
+from .drawing import color as _color
+from .drawing import number as _number
 from .group_placement import place_in_groups
 from .nodes import Node as _Node
 from .nodes import at as _at
@@ -79,7 +84,11 @@ from .nodes import descendant as _descendant
 from .nodes import descendants as _descendants
 from .nodes import el as _el
 from .nodes import parse_xml as _parse_xml
+from .pixels import from_emu, simplest
 from .slide_motion import read_animations, read_transition
+from .table_reader import read_table
+from .text_body import read_text
+from .text_box import box_padding, box_radius, box_style
 
 __all__ = ["PptxReader"]
 
@@ -184,7 +193,7 @@ def _to_int(value: str | None) -> int:
     """PHP's ``(int)`` cast of an attribute string: junk becomes 0."""
     if value is None:
         return 0
-    m = re.match(r"^\s*[+-]?\d+", value)
+    m = re.match(r"\s*[+-]?[0-9]+", value)
     return int(m.group(0)) if m else 0
 
 
@@ -220,6 +229,38 @@ def read_bounded(path: str) -> bytes:
 #: Holds an element's id in the file until its slide has been read; never returned.
 _SHAPE_ID = "#shape"
 
+#: The names the writer gives its layouts: (layout, the type it gives each).
+_LAYOUTS = {
+    "Title": ("title", "title"),
+    "Title Content": ("title-content", "obj"),
+    "Two Column": ("two-column", "twoObj"),
+    "Section Divider": ("section-divider", "secHead"),
+    "Image Text": ("image-text", "picTx"),
+    "Text Image": ("text-image", "picTx"),
+    "Quote": ("quote", "obj"),
+}
+
+_SHAPES = {
+    "rect": "rect",
+    "roundRect": "rounded-rect",
+    "ellipse": "ellipse",
+    "triangle": "triangle",
+    "line": "line",
+    "rightArrow": "arrow",
+}
+
+#: What a link may point at. The file is untrusted, and a deck's ``href`` ends up in a page.
+_LINK_SCHEMES = ("http", "https", "mailto", "tel")
+
+#: In UTF-8 bytes.
+_MAX_LINK = 8192
+
+#: Bytes of code one read() will highlight again to check that it is code.
+_CODE_BUDGET = 500000
+
+#: Chart points one read() will make up for a count the file claims but does not fill.
+_BLANK_POINTS = 100000
+
 #: Groups inside groups past this depth are passed over.
 _MAX_GROUP_DEPTH = 32
 
@@ -239,10 +280,16 @@ def _with_animations(elements: list[dict[str, Any]], slide: _Node) -> list[dict[
     return elements
 
 
-def _angle(xfrm: _Node | None) -> int:
+def _angle(xfrm: _Node | None, name: str = "rot") -> int:
     """An ``<a:xfrm>``'s rotation in 60000ths of a degree; 0 when absent or not an angle."""
-    rot = _at(xfrm, "rot") or ""
-    return int(rot) if re.fullmatch(r"-?[0-9]{1,9}", rot) else 0
+    return _number(xfrm, name, True) or 0
+
+
+def _thousandths(value: int) -> str:
+    """12500 as "12.5": printed from the integer, so the three engines print the same digits."""
+    value = max(0, value)
+    fraction = str(value % 1000).rjust(3, "0").rstrip("0")
+    return str(value // 1000) + ("" if fraction == "" else "." + fraction)
 
 
 def _picture_fit(src_rect: _Node | None, box: dict[str, int], size: tuple[int, int] | None) -> dict[str, Any]:
@@ -302,7 +349,10 @@ class PptxReader:
     """Read a ``.pptx`` back into the deck schema."""
 
     def __init__(self) -> None:
-        self._current_slide_rels: dict[str, dict[str, str]] = {}
+        #: By rId: type, target (the part in the package), raw (as written), external.
+        self._current_slide_rels: dict[str, dict[str, Any]] = {}
+        #: What is left of _CODE_BUDGET and _BLANK_POINTS.
+        self._budget = {"code": _CODE_BUDGET, "points": _BLANK_POINTS}
         #: The groups around the element being read, outermost first.
         self._groups: list[dict[str, Any]] = []
         #: The mono typeface this deck was written with, read back from the
@@ -344,6 +394,7 @@ class PptxReader:
         # instance may be handed a second file.
         self._slide_number = 0
         self._slide_fallback_ids = 0
+        self._budget = {"code": _CODE_BUDGET, "points": _BLANK_POINTS}
 
         # The bounded archive guard (PHP / Node SourceArchive): bombs, unsafe
         # names, forged sizes and corrupt records are refused with
@@ -418,12 +469,13 @@ class PptxReader:
         return payload.decode("utf-8", "replace")
 
     def _extract(self) -> dict[str, Any]:
+        title = self._read_core_text("title")
         deck: dict[str, Any] = {
             # Filled in by from_bytes() once the deck is complete — the digest
             # is over the content, so it cannot exist before the content does.
             # Declared first so the returned key order is unchanged.
             "id": "",
-            "title": self._read_core_title() or "Imported",
+            "title": "Imported" if title is None else title,
             "theme": {"name": "imported"},
             "slides": [],
         }
@@ -461,14 +513,21 @@ class PptxReader:
             self._slide_number = i + 1
             self._slide_fallback_ids = 0
 
-            deck["slides"].append(
-                self._parse_slide(slide_xml, f"imported-slide-{i + 1}", notes)
-            )
+            slide = self._parse_slide(slide_xml, f"imported-slide-{i + 1}", notes)
+            slide["layout"] = self._layout_name()
+            deck["slides"].append(slide)
 
-        # Only when the file embeds any, so every other read is unchanged.
+        # Each only when the file has it. "Dark Slide" is what the writer says
+        # when a deck names no author.
+        metadata: dict[str, Any] = {}
+        author = self._read_core_text("creator") or ""
+        if author not in ("", "Dark Slide"):
+            metadata["author"] = author
         embedded_fonts = self._read_embedded_fonts()
         if embedded_fonts:
-            deck["metadata"] = {"embeddedFonts": embedded_fonts}
+            metadata["embeddedFonts"] = embedded_fonts
+        if metadata:
+            deck["metadata"] = metadata
 
         return deck
 
@@ -514,8 +573,8 @@ class PptxReader:
 
         return fonts
 
-    def _parse_slide_rels(self, rels_xml: bytes, slide_target_relative: str) -> dict[str, dict[str, str]]:
-        """A slide's rels as ``{rId: {type, target}}`` with absolute targets."""
+    def _parse_slide_rels(self, rels_xml: bytes, slide_target_relative: str) -> dict[str, dict[str, Any]]:
+        """A slide's rels by rId; ``target`` is absolute in the package, ``raw`` is as written."""
         if rels_xml == b"":
             return {}
         root = _parse_xml(rels_xml)
@@ -523,11 +582,13 @@ class PptxReader:
             return {}
 
         slide_dir_abs = "ppt/" + _dirname(slide_target_relative)
-        rels: dict[str, dict[str, str]] = {}
+        rels: dict[str, dict[str, Any]] = {}
         for r in _descendants(root, "Relationship"):
             rels[_at(r, "Id") or ""] = {
                 "type": _at(r, "Type") or "",
                 "target": self._resolve_rel_target(slide_dir_abs, _at(r, "Target") or ""),
+                "raw": _at(r, "Target") or "",
+                "external": _at(r, "TargetMode") == "External",
             }
         return rels
 
@@ -553,15 +614,50 @@ class PptxReader:
             if (_at(r, "Type") or "").endswith("/slide")
         ]
 
-    def _read_core_title(self) -> str | None:
+    def _read_core_text(self, name: str) -> str | None:
+        """A Dublin Core property of the package, or None when it is not stated."""
         xml = self._get_part("docProps/core.xml")
         if xml is None:
             return None
         root = _parse_xml(xml)
         if root is None:
             return None
-        title = _descendant(root, "title")
-        return _deep_text(title) if title is not None else None
+        prop = _descendant(root, name)
+        return _deep_text(prop) if prop is not None else None
+
+    def _layout_name(self) -> str:
+        """The layout a slide was written with: one of ours, by the name and the
+        type the writer gave it.
+
+        Any other is ``blank``, because a layout of another program places things,
+        and ours do not. Mirrors PHP ``PptxReader::layoutName``.
+        """
+        rel = next((r for r in self._current_slide_rels.values() if r["type"].endswith("/slideLayout")), None)
+        xml = self._get_part(rel["target"]) if rel is not None else None
+        root = _parse_xml(xml) if xml is not None else None
+        name, kind = _LAYOUTS.get(_attr(_el(root, "cSld"), "name"), ("blank", ""))
+        return name if kind == _attr(root, "type") else "blank"
+
+    def _link(self, node: _Node) -> str | None:
+        """Where a whole element links to, or None.
+
+        Only a target outside the file, only http, https, mailto, tel or an
+        address without a scheme, and never one with a control character in it,
+        which a browser drops before it looks at the scheme. A jump inside the
+        deck has no field to go in. Mirrors PHP ``PptxReader::link``.
+
+        (A refused link would go on a future list of what a read left out.)
+        """
+        click = _el(_descendant(node, "cNvPr"), "hlinkClick")
+        rel = self._current_slide_rels.get(_attr(click, "id")) if click is not None else None
+        if rel is None or not rel["external"] or not rel["type"].endswith("/hyperlink"):
+            return None
+        href: str = rel["raw"]
+        if href == "" or len(href.encode("utf-8")) > _MAX_LINK or re.search(r"^ |[\x00-\x1F\x7F]", href):
+            return None
+        # What stands before the first colon is a scheme unless a path began.
+        scheme = re.match(r"([^:/?#]*):", href)
+        return None if scheme is not None and scheme.group(1).lower() not in _LINK_SCHEMES else href
 
     def _read_notes_for(self, slide_rels_xml: bytes) -> str | None:
         if slide_rels_xml == b"":
@@ -645,6 +741,9 @@ class PptxReader:
                 elif node.name == "graphicFrame":
                     element = self._parse_graphic_frame(node)
                 if element is not None:
+                    href = self._link(node)
+                    if href is not None:
+                        element["href"] = href
                     element[_SHAPE_ID] = _at(_descendant(node, "cNvPr"), "id") or ""
                     elements.append(element)
         return elements
@@ -668,12 +767,15 @@ class PptxReader:
         )
 
     def _geometry(self, box: dict[str, int]) -> dict[str, float]:
-        return {
+        out = {
             "x": self._frac_x(box["x"]),
             "y": self._frac_y(box["y"]),
             "w": self._frac_x(box["cx"]),
             "h": self._frac_y(box["cy"]),
         }
+        if box["rot"] != 0:
+            out["rotation"] = simplest(box["rot"], 60000, 5, lambda deg: int(Emu.php_round(deg * 60000)), box["rot"])
+        return out
 
     def _parse_background(self, root: _Node) -> dict[str, Any] | None:
         bg_pr: _Node | None = None
@@ -685,12 +787,9 @@ class PptxReader:
         if bg_pr is None:
             return None
 
-        solid_fill = _descendant(bg_pr, "solidFill")
-        solid = _descendant(solid_fill, "srgbClr") if solid_fill is not None else None
+        solid = _color(_el(bg_pr, "solidFill"))
         if solid is not None:
-            hex_value = _at(solid, "val") or ""
-            if hex_value != "":
-                return {"color": "#" + hex_value}
+            return {"color": solid}
 
         grad = _descendant(bg_pr, "gradFill")
         if grad is not None:
@@ -716,25 +815,23 @@ class PptxReader:
 
         stop_strings: list[str] = []
         for stop in stops:
-            pos = _to_int(_at(stop, "pos"))  # 0..100000
-            pct = Emu.php_round(pos / 1000 * 10) / 10
             color = _descendant(stop, "srgbClr")
             if color is None:
                 continue
             hex_value = _at(color, "val") or ""
             if hex_value == "":
                 continue
-            stop_strings.append("#" + hex_value.lower() + " " + _num_to_str(pct) + "%")
+            stop_strings.append("#" + hex_value.lower() + " " + _thousandths(_to_int(_at(stop, "pos"))) + "%")
         if not stop_strings:
             return None
 
         lin = _descendant(grad, "lin")
-        angle = 180
+        angle = "180"  # CSS default: top to bottom
         if lin is not None:
-            deg = _to_int(_at(lin, "ang")) / 60000 + 90
-            angle = int(Emu.php_round(((deg % 360) + 360) % 360))
+            # 60000ths from east; a quarter turn makes it from north.
+            angle = _thousandths(((_angle(lin, "ang") + 5400000) % 21600000 + 30) // 60)
 
-        return "linear-gradient(" + str(angle) + "deg, " + ", ".join(stop_strings) + ")"
+        return "linear-gradient(" + angle + "deg, " + ", ".join(stop_strings) + ")"
 
     def _read_media_as_data_uri(self, archive_path: str) -> str | None:
         part = self._parts.get(archive_path)
@@ -755,13 +852,20 @@ class PptxReader:
 
     # ── Elements ──────────────────────────────────────────────────────────
 
+    def _element_id(self, c_nv_pr: _Node | None, prefix: str = "imported-") -> str:
+        """The name the file gives an element, or one from its place in the file.
+
+        An empty name is a name: PHP and Node keep it, so this does too.
+        """
+        name = _at(c_nv_pr, "name") if c_nv_pr is not None else None
+        return self._next_fallback_id(prefix) if name is None else name
+
     def _next_fallback_id(self, prefix: str = "imported-") -> str:
         """An id for an element whose ``<p:cNvPr>`` carries no ``name``.
 
-        Its position in the file, as ``imported-<slide>-<nth>``. Callers reach
-        it through ``or``, which does not evaluate it unless the name is
-        genuinely absent, so the numbering stays tied to the file rather than
-        to how many elements were parsed.
+        Its position in the file, as ``imported-<slide>-<nth>``. Asked for only
+        when the name is genuinely absent, so the numbering stays tied to the
+        file rather than to how many elements were parsed.
         """
         self._slide_fallback_ids += 1
 
@@ -774,53 +878,60 @@ class PptxReader:
 
         c_nv_pr = _descendant(sp, "cNvPr")
         base: dict[str, Any] = {
-            "id": (_at(c_nv_pr, "name") if c_nv_pr is not None else None)
-            or self._next_fallback_id(),
+            "id": self._element_id(c_nv_pr),
             **self._geometry(box),
         }
 
-        t_body = _descendant(sp, "txBody")
-        paragraph_markdown: list[str] = []
-        any_decoration = False
-        paragraphs = [self._paragraph_runs(p) for p in _descendants(t_body, "p")] if t_body is not None else []
-        # Bold / italic shared by EVERY text run of the element are its style,
-        # so they carry no markers; decided over the element, as PHP does.
-        all_runs = [run for _, runs in paragraphs for run in runs]
-        text_runs = [run for run in all_runs if run["text"] != ""]
-        all_bold = bool(text_runs) and all(run["b"] for run in text_runs)
-        all_italic = bool(text_runs) and all(run["i"] for run in text_runs)
-        for is_bullet, runs in paragraphs:
-            md, decorated = self._runs_to_markdown(is_bullet, runs, all_bold, all_italic)
-            paragraph_markdown.append(md)
-            any_decoration = any_decoration or decorated
+        sp_pr = _el(sp, "spPr")
+        body = _el(sp, "txBody")
+        nv_sp_pr = _el(sp, "nvSpPr")
+        is_text_box = _attr(_el(nv_sp_pr, "cNvSpPr"), "txBox") in ("1", "true")
+        # The box as the writer will write it, on its 10 inch slide: a corner
+        # radius and an accent bar are shares of these.
+        width = Emu.from_frac_x(base["w"])
+        height = Emu.from_frac_y(base["h"], self._written_height())
 
-        prst_geom = _descendant(sp, "prstGeom")
-        prst = _at(prst_geom, "prst") if prst_geom is not None else None
+        code = read_code(sp, sp_pr, body, self._mono_typeface, self._budget) if is_text_box else None
+        if code is not None:
+            return {**base, "type": "code", **code}
 
-        if any(text != "" for text in paragraph_markdown):
-            element: dict[str, Any] = {
-                **base,
-                "type": "text",
-                "content": "\n".join(paragraph_markdown),
-                "format": "markdown" if any_decoration else "plain",
-            }
-            style = self._text_style(t_body, all_runs) if t_body is not None else {}
-            if style:
-                element["style"] = style
-            return element
+        kind = _SHAPES.get(_attr(_el(sp_pr, "prstGeom"), "prst"))
+        paint = self._shape_paint(sp_pr)
+        radius = box_radius(sp_pr, width, height)
+        shape: dict[str, Any] | None = None
+        if kind is not None:
+            shape = {"type": "shape", "shape": kind, **paint, **({"radius": radius} if radius is not None else {})}
 
-        shape_kind = {
-            "rect": "rect",
-            "roundRect": "rounded-rect",
-            "ellipse": "ellipse",
-            "triangle": "triangle",
-            "line": "line",
-            "rightArrow": "arrow",
-        }.get(prst or "")
-        if shape_kind is not None:
-            return {**base, "type": "shape", "shape": shape_kind, **self._shape_paint(sp)}
+        text = read_text(body, self._mono_typeface)
+        if text is None or (text["empty"] and not is_text_box):
+            return None if shape is None else {**base, **shape}
+        words = {"content": text["content"], "format": text["format"]}
 
-        return None
+        # A shape with a label, when the file states all of the shape: that it is
+        # not a text box, its outline and its paint. One that takes its paint from
+        # the theme, or has none, or fills a placeholder, reads as its words.
+        if (
+            shape is not None
+            and not is_text_box
+            and "fill" in paint
+            and "stroke" in paint
+            and (paint["fill"], paint["stroke"]) != ("transparent", "transparent")
+            and _el(sp, "style") is None
+            and _el(_el(nv_sp_pr, "nvPr"), "ph") is None
+        ):
+            # A label is centred unless it says otherwise, so it always says.
+            label = {"align": "left", "verticalAlign": "top", **text["style"]}
+            padding = box_padding(_el(body, "bodyPr"))
+            if padding is not None:
+                label["padding"] = padding
+            return {**base, **shape, **words, "style": label}
+
+        style = {**text["style"], **box_style(sp_pr, _el(body, "bodyPr"), width, height)}
+        return {**base, "type": "text", **words, **({"style": style} if style else {})}
+
+    def _written_height(self) -> int:
+        """The height the writer gives a slide of this one's proportions."""
+        return DesignUnits.slide_height_emu({"aspectRatio": self._slide_width_emu / self._slide_height_emu})
 
     def _read_theme(self) -> dict[str, Any]:
         """The theme's colours and fonts, in the deck's own keys. Mirrors PHP
@@ -857,64 +968,29 @@ class PptxReader:
             out["fonts"] = fonts
         return out
 
-    def _shape_paint(self, sp: _Node) -> dict[str, Any]:
+    def _shape_paint(self, sp_pr: _Node | None) -> dict[str, Any]:
         """A shape's fill and outline. Mirrors PHP ``PptxReader::shapePaint``:
         ``noFill`` is stated as ``transparent``, because an absent ``fill``
         writes the default tint and an absent ``stroke`` the theme accent."""
-        sp_pr = _el(sp, "spPr")
-        if sp_pr is None:
-            return {}
         out: dict[str, Any] = {}
-        solid = _el(sp_pr, "solidFill")
+        fill = _color(_el(sp_pr, "solidFill"))
         if _el(sp_pr, "noFill") is not None:
             out["fill"] = "transparent"
-        elif solid is not None:
-            color = _solid_fill_color(solid)
-            if color is not None:
-                out["fill"] = color
+        elif fill is not None:
+            out["fill"] = fill
 
         ln = _el(sp_pr, "ln")
-        if ln is not None:
-            ln_solid = _el(ln, "solidFill")
-            ln_color = _solid_fill_color(ln_solid) if ln_solid is not None else None
-            if _el(ln, "noFill") is not None:
-                out["stroke"] = "transparent"
-            elif ln_color is not None:
-                out["stroke"] = ln_color
-                w = _at(ln, "w") or ""
-                if _DIGITS.match(w):
-                    out["strokeWidth"] = _px_from_emu(int(w))
-                if _el(ln, "prstDash") is not None:
-                    out["dashed"] = True
+        stroke = _color(_el(ln, "solidFill"))
+        if _el(ln, "noFill") is not None:
+            out["stroke"] = "transparent"
+        elif stroke is not None:
+            out["stroke"] = stroke
+            w = _number(ln, "w")
+            if w is not None:
+                out["strokeWidth"] = from_emu(w)
+            if _attr(_el(ln, "prstDash"), "val") not in ("", "solid"):
+                out["dashed"] = True
         return out
-
-    def _text_style(self, t_body: _Node, runs: list[dict[str, Any]]) -> dict[str, Any]:
-        """A text body's element-level style. Mirrors PHP ``PptxReader::textStyle``."""
-        style: dict[str, Any] = {}
-        first = next((run for run in runs if run["text"] != "" and not run["code"]), None)
-        if first is not None and first["sz"] is not None:
-            style["fontSize"] = _px_from_hundredths(first["sz"])
-        text = [run for run in runs if run["text"] != ""]
-        if text and all(run["b"] for run in text):
-            style["weight"] = 700
-        if text and all(run["i"] for run in text):
-            style["italic"] = True
-        if text and all(run["u"] for run in text):
-            style["underline"] = True
-        if first is not None and first["color"] is not None:
-            style["color"] = first["color"]
-        if first is not None and first["font"] is not None:
-            style["fontFamily"] = first["font"]
-
-        algn = _at(_el(_el(t_body, "p"), "pPr"), "algn") or ""
-        align = {"ctr": "center", "r": "right", "just": "justify"}.get(algn)
-        if align is not None:
-            style["align"] = align
-        anchor = _at(_el(t_body, "bodyPr"), "anchor") or ""
-        vertical = {"ctr": "middle", "b": "bottom"}.get(anchor)
-        if vertical is not None:
-            style["verticalAlign"] = vertical
-        return style
 
     def _parse_pic(self, pic: _Node) -> dict[str, Any] | None:
         box = self._box_of(_descendant(pic, "xfrm"))
@@ -937,8 +1013,7 @@ class PptxReader:
         c_nv_pr = _descendant(pic, "cNvPr")
 
         return {
-            "id": (_at(c_nv_pr, "name") if c_nv_pr is not None else None)
-            or self._next_fallback_id(),
+            "id": self._element_id(c_nv_pr),
             "type": "image",
             **self._geometry(box),
             "src": src,
@@ -957,148 +1032,17 @@ class PptxReader:
             # object is recognised as something, modelled as nothing.
             return self._parse_chart_frame(gf, box)
 
-        rows = _descendants(tbl, "tr")
-        if not rows:
+        table = read_table(tbl)
+        if table is None:
             return None
-
-        # Whether row 0 is a header is DECLARED, not assumed. `a:tblPr/@firstRow`
-        # is the only thing that says so, and header-less tables are ordinary
-        # now — every metadataGrid and kpiBand is one. Assuming a header
-        # promoted a row of DATA to column labels and dropped it from the rows,
-        # silently losing content on the way back in.
-        tbl_pr = _descendant(tbl, "tblPr")
-        has_header = tbl_pr is not None and (_at(tbl_pr, "firstRow") or "0") == "1"
-
-        # Column widths come from the grid, as fractions of the table, so a
-        # table written with unequal columns reads back with them.
-        grid_widths = [_to_int(_at(c, "w")) for c in _descendants(tbl, "gridCol")]
-        grid_total = sum(grid_widths)
-
-        first_cells = _descendants(rows[0], "tc")
-        column_count = max(len(first_cells), len(grid_widths))
-
-        # Column KEYS are synthesised (`col1`, `col2`, …) — the source deck's
-        # keys are not in the file, only the labels are.
-        columns: list[dict[str, Any]] = []
-        for i in range(column_count):
-            column: dict[str, Any] = {
-                "key": f"col{i + 1}",
-                "label": self._cell_text(first_cells[i]) if has_header and i < len(first_cells) else "",
-            }
-            if grid_total > 0 and i < len(grid_widths):
-                column["width"] = grid_widths[i] / grid_total
-            columns.append(column)
-
-        # Styling, read as the cell model that writes it. Mirrors PHP
-        # PptxReader::parseGraphicFrame step for step.
-        body = rows[0 if not has_header else 1 :]
-        body_styles = []
-        odd_fills = []
-        for n, row in enumerate(body):
-            for tc in _descendants(row, "tc"):
-                look = self._cell_style(tc)
-                body_styles.append(look)
-                if n % 2 == 1:
-                    odd_fills.append(look["fill"])
-        table_color = _modal([s["color"] for s in body_styles])
-        table_size = _modal([s["fontSize"] for s in body_styles])
-        stripe_fill = _modal(odd_fills)
-        style: dict[str, Any] = {"stripe": False if stripe_fill is None else {"fill": stripe_fill}}
-        if table_color is not None:
-            style["color"] = table_color
-        if table_size is not None:
-            style["fontSize"] = table_size
-        if has_header and first_cells:
-            head = self._cell_style(first_cells[0])
-            header: dict[str, Any] = {"fill": head["fill"] if head["fill"] is not None else "none", "bold": head["bold"]}
-            if head["color"] is not None:
-                header["color"] = head["color"]
-            if head["fontSize"] is not None and head["fontSize"] != table_size:
-                header["fontSize"] = head["fontSize"]
-            style["header"] = header
-        else:
-            style["header"] = False
-
-        body_rows: list[dict[str, Any]] = []
-        for n, row in enumerate(body):
-            row_cells = _descendants(row, "tc")
-            band = stripe_fill if n % 2 == 1 else None
-            row_data: dict[str, Any] = {}
-            for i, col in enumerate(columns):
-                if i >= len(row_cells):
-                    continue
-                s = self._cell_style(row_cells[i])
-                own: dict[str, Any] = {}
-                if s["fill"] != band:
-                    own["fill"] = s["fill"] if s["fill"] is not None else "none"
-                if s["color"] is not None and s["color"] != table_color:
-                    own["color"] = s["color"]
-                if s["bold"]:
-                    own["bold"] = True
-                if s["italic"]:
-                    own["italic"] = True
-                if s["fontSize"] is not None and s["fontSize"] != table_size:
-                    own["fontSize"] = s["fontSize"]
-                if s["align"] is not None:
-                    own["align"] = s["align"]
-                if s["fontFamily"] is not None:
-                    own["fontFamily"] = s["fontFamily"]
-                row_data[col["key"]] = s["text"] if not own else {"text": s["text"], **own}
-            body_rows.append(row_data)
 
         c_nv_pr = _descendant(gf, "cNvPr")
 
         return {
-            "id": (_at(c_nv_pr, "name") if c_nv_pr is not None else None)
-            or self._next_fallback_id("imported-table-"),
+            "id": self._element_id(c_nv_pr, "imported-table-"),
             "type": "table",
             **self._geometry(box),
-            "columns": columns,
-            "rows": body_rows,
-            "style": style,
-        }
-
-    def _cell_style(self, tc: _Node) -> dict[str, Any]:
-        # One table cell's text and look. Mirrors PHP PptxReader::cellStyle.
-        tc_pr = _el(tc, "tcPr")
-        fill_solid = _el(tc_pr, "solidFill")
-        fill = _solid_fill_color(fill_solid) if fill_solid is not None else None
-        r_pr = None
-        for r in _descendants(tc, "r"):
-            r_pr = _el(r, "rPr")
-            if r_pr is not None:
-                break
-        if r_pr is None:
-            r_pr = _descendant(tc, "endParaRPr")
-        color = None
-        font_size: int | float | None = None
-        font_family = None
-        bold = False
-        italic = False
-        if r_pr is not None:
-            solid = _el(r_pr, "solidFill")
-            color = _solid_fill_color(solid) if solid is not None else None
-            bold = (_at(r_pr, "b") or "0") == "1"
-            italic = (_at(r_pr, "i") or "0") == "1"
-            sz = _at(r_pr, "sz") or ""
-            font_size = _px_from_hundredths(int(sz)) if _DIGITS.match(sz) else None
-            face = _at(_el(r_pr, "latin"), "typeface") or ""
-            font_family = face if face != "" else None
-        p_pr = None
-        for p in _descendants(tc, "p"):
-            p_pr = _el(p, "pPr")
-            if p_pr is not None:
-                break
-        algn = _at(p_pr, "algn") or ""
-        return {
-            "text": self._cell_text(tc),
-            "fill": fill,
-            "color": color,
-            "bold": bold,
-            "italic": italic,
-            "fontSize": font_size,
-            "align": {"ctr": "center", "r": "right", "just": "justify"}.get(algn),
-            "fontFamily": font_family,
+            **table,
         }
 
     def _parse_chart_frame(self, gf: _Node, box: dict[str, int]) -> dict[str, Any] | None:
@@ -1127,22 +1071,30 @@ class PptxReader:
 
         categories: list[str] = []
         series: list[dict[str, Any]] = []
+        palette: list[str] = []
         for ser in [c for c in plot.children if c.name == "ser"]:
             if not categories and chart_type != "scatter":
-                categories = _chart_points(ser, "cat")
+                categories = _chart_points(ser, "cat", self._budget)
             one: dict[str, Any] = {"type": chart_type}
             name = _descendant(_el(ser, "tx"), "v")
             if name is not None:
                 one["name"] = _deep_text(name)
-            if tag == "lineChart":
-                color_node = _el(_el(_el(_el(ser, "spPr"), "ln"), "solidFill"), "srgbClr")
-            elif tag in ("pieChart", "scatterChart"):
-                color_node = None
-            else:
-                color_node = _el(_el(_el(ser, "spPr"), "solidFill"), "srgbClr")
-            color_val = (_at(color_node, "val") or "").upper()
-            if color_node is not None and _HEX6.match(color_val):
-                one["itemStyle"] = {"color": "#" + color_val}
+            sp_pr = _el(ser, "spPr")
+            line_color = _attr(_el(_el(_el(sp_pr, "ln"), "solidFill"), "srgbClr"), "val")
+            color_val = _attr(_el(_el(sp_pr, "solidFill"), "srgbClr"), "val")
+            if tag in ("lineChart", "areaChart"):
+                color_val = color_val or line_color
+            elif tag == "pieChart":
+                color_val = ""
+            elif tag == "scatterChart":
+                color_val = _attr(_el(_el(_el(_el(ser, "marker"), "spPr"), "solidFill"), "srgbClr"), "val")
+            color_val = color_val.upper()
+            if _HEX6.match(color_val):
+                # A scatter's colours are the option's palette, not the series'.
+                if chart_type == "scatter":
+                    palette.append("#" + color_val)
+                else:
+                    one["itemStyle"] = {"color": "#" + color_val}
             if tag == "areaChart":
                 one["areaStyle"] = {}
             if _at(_el(ser, "smooth"), "val") == "1":
@@ -1151,8 +1103,8 @@ class PptxReader:
                 one["label"] = {"show": True}
 
             if chart_type == "scatter":
-                xs = _chart_points(ser, "xVal")
-                ys = _chart_points(ser, "yVal")
+                xs = _chart_points(ser, "xVal", self._budget)
+                ys = _chart_points(ser, "yVal", self._budget)
                 data: list[Any] = [[php_float(x), php_float(ys[i] if i < len(ys) else "0")] for i, x in enumerate(xs)]
             else:
                 point_colors: dict[int, str] = {}
@@ -1162,7 +1114,7 @@ class PptxReader:
                     if _DIGITS.match(idx) and _HEX6.match(clr):
                         point_colors[int(idx)] = "#" + clr
                 data = []
-                for i, v in enumerate(_chart_points(ser, "val")):
+                for i, v in enumerate(_chart_points(ser, "val", self._budget)):
                     value = php_float(v)
                     own = point_colors.get(i)
                     if chart_type == "pie":
@@ -1193,200 +1145,40 @@ class PptxReader:
             option["xAxis"] = {"type": "category", "data": categories}
             option["yAxis"] = {"type": "value"}
         option["series"] = series
+        if palette and len(palette) == len(series):
+            option["color"] = palette
 
         c_nv_pr = _descendant(gf, "cNvPr")
         return {
-            "id": (_at(c_nv_pr, "name") if c_nv_pr is not None else None) or self._next_fallback_id("imported-chart-"),
+            "id": self._element_id(c_nv_pr, "imported-chart-"),
             "type": "chart",
             **self._geometry(box),
             "option": option,
         }
 
-    def _cell_text(self, cell: _Node) -> str:
-        return "".join(_deep_text(t) for t in _descendants(cell, "t"))
 
-    def _paragraph_runs(self, p: _Node) -> tuple[bool, list[dict[str, Any]]]:
-        """A paragraph's bullet flag and runs. Mirrors PHP ``paragraphRuns``."""
-        p_pr = _descendant(p, "pPr")
-        is_bullet = p_pr is not None and _descendant(p_pr, "buChar") is not None
-
-        parsed: list[dict[str, Any]] = []
-        for r in _descendants(p, "r"):
-            r_pr = _el(r, "rPr")
-            t_node = _el(r, "t")
-            text = _deep_text(t_node) if t_node is not None else ""
-            bold = False
-            italic = False
-            underline = False
-            code = False
-            size: int | None = None
-            color: str | None = None
-            font: str | None = None
-            if r_pr is not None:
-                bold = (_at(r_pr, "b") or "0") == "1"
-                italic = (_at(r_pr, "i") or "0") == "1"
-                underline = (_at(r_pr, "u") or "none") != "none"
-                sz = _at(r_pr, "sz") or ""
-                size = int(sz) if _DIGITS.match(sz) else None
-                solid = _el(r_pr, "solidFill")
-                color = _solid_fill_color(solid) if solid is not None else None
-                latin = _el(r_pr, "latin")
-                if latin is not None:
-                    face = _at(latin, "typeface") or ""
-                    typeface = face.lower()
-                    # Exact match against the typeface the deck RECORDED
-                    # first, then the name sniff.
-                    #
-                    # The sniff alone was sound while the writer always emitted
-                    # Consolas. Once a deck can name its own mono font it is
-                    # not: "Fira Code" and "Cascadia" contain none of these
-                    # words, so a code run came back as plain text — a silent
-                    # downgrade on a file that opens perfectly.
-                    #
-                    # The sniff stays as the fallback, because it is the only
-                    # thing that works for a pptx written by anything else.
-                    recorded = self._mono_typeface.lower()
-
-                    if (
-                        (recorded != "" and typeface == recorded)
-                        or "consola" in typeface
-                        or "mono" in typeface
-                        or "courier" in typeface
-                    ):
-                        code = True
-                    elif face != "":
-                        font = face
-            parsed.append({
-                "text": text, "b": bold, "i": italic, "u": underline, "code": code,
-                "sz": size, "color": color, "font": font,
-            })
-
-        return (is_bullet, parsed)
-
-    def _runs_to_markdown(
-        self, is_bullet: bool, parsed: list[dict[str, Any]], all_bold: bool, all_italic: bool
-    ) -> tuple[str, bool]:
-        """One paragraph's runs back to a line of markdown, plus "was it decorated".
-
-        Bold / italic shared by every text run of the ELEMENT are its style and
-        carry no markers; otherwise the bold runs get ``**``. Mirrors PHP
-        ``runsToMarkdown``.
-
-        ATX headings are deliberately NOT reconstructed from run sizes — a
-        hand-styled large bold line and a ``#`` heading are indistinguishable
-        in the file, so round-trip fidelity stops at inline spans.
-        """
-        if not any(run["text"] != "" for run in parsed):
-            return ("- " if is_bullet else "", is_bullet)
-
-        # Coalesce adjacent runs that carry the SAME decoration.
-        #
-        # DrawingML splits text into runs for reasons that have nothing to do
-        # with emphasis — a syntax highlighter emits one run per token, all of
-        # them code — and emitting a marker per run produces markdown that is
-        # not merely ugly but WRONG. A highlighted ``const deck = 1;`` came back
-        # as "`const`` deck = ``1``;`", where every pair of adjacent backticks
-        # closes one span and opens the next, so re-parsing it yields the
-        # inverse of the intended emphasis.
-        #
-        # Merging first is also what makes the output stable: the same text
-        # reads the same whether the writer split it into one run or six.
-        merged: list[dict[str, Any]] = []
-        for run in parsed:
-            last = merged[-1] if merged else None
-
-            if (
-                last is not None
-                and last["b"] == run["b"]
-                and last["i"] == run["i"]
-                and last["code"] == run["code"]
-            ):
-                last["text"] += run["text"]
-                continue
-
-            merged.append(dict(run))
-        parsed = merged
-
-        line = ""
-        any_decoration = False
-        for run in parsed:
-            text = run["text"]
-            emit_bold = run["b"] and not all_bold
-            emit_italic = run["i"] and not all_italic
-            if run["code"]:
-                line += "`" + text + "`"
-                any_decoration = True
-            elif emit_bold and emit_italic:
-                line += "***" + text + "***"
-                any_decoration = True
-            elif emit_bold:
-                line += "**" + text + "**"
-                any_decoration = True
-            elif emit_italic:
-                line += "*" + text + "*"
-                any_decoration = True
-            else:
-                line += text
-
-        if is_bullet:
-            return ("- " + line, True)
-
-        return (line, any_decoration)
+_DIGITS = re.compile(r"[0-9]+\Z")
+_HEX6 = re.compile(r"[0-9A-F]{6}\Z")
 
 
-_DIGITS = re.compile(r"^[0-9]+$")
-_HEX6 = re.compile(r"^[0-9A-F]{6}$")
+def _chart_points(ser: _Node, host: str, budget: dict[str, int]) -> list[str]:
+    """A series' cached points under its host child (cat, val, xVal, yVal), in
+    index order; an index with no point is ``""``.
 
-
-def _modal(values: list[Any]) -> Any:
-    # The most common non-null value; a tie goes to the one seen first. Mirrors PHP modal.
-    best = None
-    best_count = 0
-    seen: dict[str, int] = {}
-    for v in values:
-        if v is None:
-            continue
-        key = ("s:" + v) if isinstance(v, str) else ("n:" + _num_to_str(float(v)))
-        seen[key] = seen.get(key, 0) + 1
-        if seen[key] > best_count:
-            best = v
-            best_count = seen[key]
-    return best
-
-
-def _chart_points(ser: _Node, host: str) -> list[str]:
-    # A series' cached points under its host child (cat, val, xVal, yVal), in
-    # index order; an index with no point is "". Mirrors PHP chartPoints.
+    The count is the file's own claim, so only so many are filled in on its word.
+    Mirrors PHP ``chartPoints``.
+    """
     h = _el(ser, host)
-    try:
-        count = int(_at(_descendant(h, "ptCount"), "val") or "0")
-    except ValueError:
-        count = 0
-    out = [""] * max(0, count)
-    for pt in _descendants(h, "pt"):
-        try:
-            idx = int(_at(pt, "idx") or "0")
-        except ValueError:
-            idx = 0
+    points = _descendants(h, "pt")
+    count = max(0, min(_to_int(_at(_descendant(h, "ptCount"), "val")), len(points) + budget["points"]))
+    budget["points"] -= max(0, count - len(points))
+    out = [""] * count
+    for pt in points:
+        idx = _to_int(_at(pt, "idx"))
         if 0 <= idx < count:
             v = _el(pt, "v")
             out[idx] = _deep_text(v) if v is not None else ""
     return out
-
-
-def _whole_or_float(value: float) -> int | float:
-    """An int when whole, as PHP's reader returns 88 rather than 88.0."""
-    return int(value) if value == math.floor(value) else value
-
-
-def _px_from_hundredths(hundredths: int) -> int | float:
-    """Design pixels on the 1920 canvas from hundredths of a point, to 2 decimals."""
-    return _whole_or_float(Emu.php_round(hundredths * 2 / 75 * 100) / 100)
-
-
-def _px_from_emu(emu: int) -> int | float:
-    """Design pixels from EMU (12700 per point), to 2 decimals."""
-    return _whole_or_float(Emu.php_round(emu * 8 / 38100 * 100) / 100)
 
 
 def _scheme_hex(slot: _Node) -> str | None:
@@ -1401,33 +1193,3 @@ def _scheme_hex(slot: _Node) -> str | None:
         val = ""
     val = val.upper()
     return val if _HEX6.match(val) else None
-
-
-def _solid_fill_color(solid_fill: _Node) -> str | None:
-    """A ``<a:solidFill>`` as the deck writes colours: ``#RRGGBB``, or
-    ``rgba(r,g,b,a)`` below opaque. The alpha is formatted from the integer,
-    never a float, so the three engines print the same digits."""
-    clr = _el(solid_fill, "srgbClr")
-    if clr is None:
-        return None
-    hex_value = (_at(clr, "val") or "").upper()
-    if not _HEX6.match(hex_value):
-        return None
-    alpha_attr = _at(_el(clr, "alpha"), "val") or ""
-    alpha = int(alpha_attr) if _DIGITS.match(alpha_attr) else 100000
-    if alpha >= 100000:
-        return "#" + hex_value
-    fraction = str(alpha).rjust(5, "0").rstrip("0")
-    return "rgba({},{},{},{})".format(
-        int(hex_value[0:2], 16),
-        int(hex_value[2:4], 16),
-        int(hex_value[4:6], 16),
-        "0" if fraction == "" else "0." + fraction,
-    )
-
-
-def _num_to_str(value: float) -> str:
-    """PHP's ``(string)`` of a float — no trailing ``.0``."""
-    if value == int(value):
-        return str(int(value))
-    return repr(value)

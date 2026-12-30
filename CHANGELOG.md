@@ -16,6 +16,14 @@ number cannot make a promise the 0.x range does not allow it to keep.
 - **`read()` returns a slide's transition and its elements' entrance animations.** `slide.transition` and `element.animation` used to be lost, so writing a read deck again removed every one. PowerPoint's own files read too, where the effect is one the deck has: fade, push and circle transitions; fade, fly-in, wipe and zoom entrances. Any other effect is left out, not replaced by a similar one. Nothing to do.
   - A transition's `duration` is exact when PowerPoint wrote it. In a file this package wrote only the speed is there, so it comes back as 700 (slow), 250 (fast) or not at all.
   - A deck-wide `theme.defaultTransition` comes back as the same transition on each slide.
+- **`read()` returns the rest of what this package writes.** Each of these used to be lost, so reading a deck and writing it again removed it. All are new keys; nothing to do.
+  - On any element: `rotation`, and `href`. A link is read only with the schemes `http`, `https`, `mailto` and `tel`, or with none; a `javascript:` link in a file never reaches you.
+  - On text: headings (`#`, `##`, `###`), bullets, line height, spacing, capitals, padding, border, corner radius and accent bar. An empty text box comes back as an empty text element.
+  - On a shape: `radius`, dashes, and its label with the label's style.
+  - On a table: merged cells, row heights, borders, padding and the styles of single cells.
+  - On a chart: the colours of a scatter chart, and of an area.
+  - On the slide and the deck: `layout`, where it is one of this package's own, and `metadata.author`.
+- **Code blocks are written with a small note that says they are code, and its language.** It sits in the place the format keeps for such notes, and PowerPoint ignores it.
 
 ### Changed
 
@@ -38,6 +46,12 @@ number cannot make a promise the 0.x range does not allow it to keep.
 - Conformance fixtures 0.62.0: the `shared/strings`, `shared/decimal` and `dark-slide/table-cell-model` rows are now pinned at fancy-conformance 0.62.0 (was 0.49.0), in the CI checkout ref and `PINNED_SUITE_VERSION`. Test-only; no runtime change, nothing to do.
 - **BREAKING: `fit` on a picture read from a file now says how the picture really sits in its box.** It was always `contain`. A stretched picture now reads as `fill`, one cropped to fill its box as `cover`, one cropped any other way as `fill` with a `crop`, and one in a box with its own proportions still as `contain`. What to do: if you draw `fit` as given, nothing. If you relied on every picture being `contain`, set it yourself after reading, and drop `crop`.
 - **The id of a read deck changes once if the file has anything this version newly reads.** The id is made from what `read()` returns, and it now returns more. If you compare stored reads, read the stored files again rather than comparing across versions.
+- **BREAKING: a code block now reads as a `code` element.** It was a text element full of backticks. What to do: if you handle elements by `type`, handle `code` (`code`, `language`, `style.fontSize`). Only blocks written from this version on are recognised, and only while nobody has edited them; any other still reads as text.
+- **BREAKING: a text box set entirely in the deck's code typeface reads as plain text with `style.fontFamily`.** Every line of it used to be wrapped in backticks. What to do: nothing, unless you looked for the backticks.
+- **BREAKING: a shape with words on it reads as a `shape` with `content`.** It was a text element, so its outline and form were lost. What to do: if you collect a deck's words, take `content` from shapes too. A text box is still `text`.
+- **An empty text box reads as `text` with empty `content`.** It was a rectangle nobody drew. Nothing to do.
+- A size read from a file is the simplest number that writes the same file, so a `fontSize` of 29.01 is now 29. Nothing to do.
+- Characters that would read as markdown are escaped in text read from a file, and only there: `2*3*4` in a file stays `2*3*4` on a slide. Nothing to do.
 
 ### Fixed
 
@@ -53,6 +67,13 @@ number cannot make a promise the 0.x range does not allow it to keep.
 - **Writing a read picture again no longer reshapes it.** A stretched or cropped picture came back letterboxed. Its crop now comes back too, as `crop`. Nothing to do.
 - A picture's alternative text comes back as `alt`. Nothing to do.
 - A `contain` picture whose box already has the picture's proportions, to within a tenth of a point, keeps that box exactly instead of moving by a rounding error. Nothing to do.
+- **A rotated picture, table or chart is written rotated.** On a picture `rotation` was ignored; on a table or chart it put stray text in the slide. If you had set it, it now takes effect.
+- **Line ends of the Windows and old Mac kind no longer reach the file as stray characters** in text, code and notes, and an animation by paragraph counts its paragraphs right. Nothing to do.
+- **Italic words that end in punctuation, or that are bold too, end where you ended them.** `*really!* now` left a star on the slide and slanted the rest of the line. Nothing to do.
+- An outline another program states as solid is no longer read as dashed. Nothing to do.
+- A chart part that claims a huge number of empty points can no longer make a read return them all: 100,000 blank points a file is the limit. Nothing to do.
+- A heading marker followed by a non-breaking space is text, and a number beside an accented letter in code is coloured, as in the PHP package. Nothing to do.
+- An element whose name in the file is empty, and a deck whose title is empty, read as empty, as in the PHP package. They read as a made-up id and `Imported`. Nothing to do, unless you relied on either.
 
 ## [0.15.3] - 2026-11-10
 

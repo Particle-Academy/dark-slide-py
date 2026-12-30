@@ -48,9 +48,10 @@ def _p(pattern: str) -> re.Pattern[str]:
     """Anchor + DOTALL, mirroring PHP's ``'/^(?:' . $pattern . ')/s'``.
 
     The ``(?:...)`` wrapper is what makes the anchor bind the WHOLE
-    alternation; without it ``^a|b`` anchors only ``a``.
+    alternation; without it ``^a|b`` anchors only ``a``. ASCII, because PHP's
+    ``\\b`` and ``\\d`` are: a number that touches an accented letter is a number.
     """
-    return re.compile("^(?:" + pattern + ")", re.DOTALL)
+    return re.compile("^(?:" + pattern + ")", re.DOTALL | re.ASCII)
 
 
 _C_LIKE: dict[str, re.Pattern[str]] = {

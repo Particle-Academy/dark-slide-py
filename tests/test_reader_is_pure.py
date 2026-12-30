@@ -202,19 +202,20 @@ def test_a_renamed_deck_gets_a_different_id_because_a_title_is_content() -> None
 def test_two_byte_layouts_of_one_structure_get_the_same_id() -> None:
     """THE property. Everything else in this file is a corollary of it.
 
-    A rounded rectangle's corner radius is the cheap way to induce it: the
-    reader does not model the radius, so writing what it read emits the default
-    corner and these two packages genuinely differ on disk while reading to one
-    deck. (This used to be a shape's fill, until the reader learned fills.) The
-    byte-difference is asserted first, because a test where the two buffers
-    happened to be identical would pass while proving nothing.
+    A text box that states PowerPoint's own insets is the cheap way to induce
+    it: they are what a box without any has, so the reader does not repeat them,
+    and these two packages genuinely differ on disk while reading to one deck.
+    (This used to be a shape's fill, and then its corner radius, until the reader
+    learned each of them.) The byte-difference is asserted first, because a test
+    where the two buffers happened to be identical would pass while proving
+    nothing.
     """
     deck = {
         "id": "two-layouts",
         "title": "Two Layouts",
         "theme": {"name": "default"},
         "slides": [{"id": "s1", "layout": "blank", "elements": [
-            {"id": "r1", "type": "shape", "shape": "rounded-rect", "x": 0.1, "y": 0.1, "w": 0.3, "h": 0.3, "fill": "#FF0000", "radius": 24},
+            {"id": "r1", "type": "text", "content": "Words", "x": 0.1, "y": 0.1, "w": 0.3, "h": 0.3, "style": {"padding": {"left": 19.2}}},
         ]}],
     }
 

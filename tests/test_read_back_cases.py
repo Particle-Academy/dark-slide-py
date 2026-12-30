@@ -32,6 +32,8 @@ def test_reads(case: dict[str, Any]) -> None:
             assert slide["elements"][i].get(key) == value, f"element {i} {key}"
     for key, value in expect.get("slide", {}).items():
         assert slide.get(key) == value, f"slide {key}"
+    for key, value in expect.get("deck", {}).items():
+        assert deck.get(key) == value, f"deck {key}"
 
     # Whatever came out is a deck we accept, and writing it settles it.
     assert dark_slide.validate(deck) == []
@@ -42,6 +44,27 @@ def test_reads(case: dict[str, Any]) -> None:
     else:
         assert again != deck
         assert dark_slide.read(dark_slide.to_bytes(again)) == again
+
+
+def test_does_not_make_up_points_on_the_word_of_a_count() -> None:
+    """The part says how many points a series has; only the ones it holds, and a
+    bounded number of blanks between them, are read."""
+    series = '<c:ser><c:val><c:numLit><c:ptCount val="2000000000"/><c:pt idx="0"><c:v>7</c:v></c:pt></c:numLit></c:val></c:ser>'
+    chart = (
+        '<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart><c:plotArea><c:barChart>'
+        + series * 3 + "</c:barChart></c:plotArea></c:chart></c:chartSpace>"
+    )
+    deck = dark_slide.read(read_back_bytes({
+        "tree": '<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="4" name="c"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr>'
+        '<p:xfrm><a:off x="0" y="0"/><a:ext cx="9" cy="9"/></p:xfrm><a:graphic><a:graphicData>'
+        '<c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" r:id="rId7"/></a:graphicData></a:graphic></p:graphicFrame>',
+        "rels": [{"id": "rId7", "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart", "target": "../charts/chart1.xml"}],
+        "parts": {"ppt/charts/chart1.xml": chart},
+    }))
+
+    series_read = deck["slides"][0]["elements"][0]["option"]["series"]
+    assert [len(s["data"]) for s in series_read] == [100001, 1, 1]
+    assert series_read[0]["data"][0] == 7.0
 
 
 def test_runs_the_same_cases_as_the_php_engine() -> None:

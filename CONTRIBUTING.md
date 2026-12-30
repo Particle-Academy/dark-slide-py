@@ -275,6 +275,20 @@ never through the deck: an agent names a face, the host supplies the licensed fi
 - Tests build their own TrueType font (`tests/generated_font.py`), byte-identical
   to PHP's `tests/Support/GeneratedFont`, so no third-party font is committed.
 
+### 11. What a read must keep to
+
+- **What the writer expresses, the reader returns.** `round-trip-cases.json` has
+  a case for every field of the schema, or a reason in `notRecoverable`, and a
+  test fails for a field with neither. Add the case with the field. The file is
+  generated once and copied to all three engines; the copies must stay the same.
+- **A near match is left out.** An effect, transition, dash or bullet the schema
+  has no word for gives no key. Mapping it to a similar one would change a
+  person's deck on the next write.
+- **A code block is only read as `code` while it is still one.** The writer
+  leaves a note in the shape's `p:extLst`; the reader highlights the words again
+  and wants the same runs, colours and face. Any edit makes it a plain text box.
+  So a change to the highlighter turns the code blocks of older files into text.
+
 ## Layout
 
 ```

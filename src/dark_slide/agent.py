@@ -148,8 +148,9 @@ def write(deck: Any, path: str | os.PathLike[str], options: dict[str, Any] | Non
 def read(data: bytes | bytearray | str | os.PathLike[str]) -> dict[str, Any]:
     """Read a ``.pptx`` back into the deck schema, from bytes OR a path.
 
-    Best-effort: text, images, shapes and tables with their geometry come
-    through; styling fidelity, masters, transitions and animations do not.
+    Every field this package writes and the file holds comes back. What another
+    program put there comes back where the schema has a field for exactly that;
+    anything else is left out, never raised.
     """
     return PptxReader().read(data)
 

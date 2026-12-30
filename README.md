@@ -123,9 +123,13 @@ if not result["ok"]:
 payload = dark_slide.to_bytes(result["schema"])
 ```
 
-`read()` is best-effort by design. Text, images, shapes and tables come back
-with their geometry; styling fidelity, masters, transitions and animations do
-not. Constructs it cannot model are **skipped, never raised** — a deck out of
+`read()` returns every field this package writes and the file holds: position,
+order, `rotation`, `href`, picture `fit` / `crop` / `alt`, transitions,
+animations, text and table styling, and code blocks as `code`. The file does not
+hold deck and slide ids, `theme.name`, `theme.slideWidth`, `narration`, slide
+`metadata`, a background's `imageFit`, or an element's `z`, `locked` and
+`hidden`. With another program's file it is best-effort. Constructs it cannot
+model are **skipped, never raised** — a deck out of
 PowerPoint always contains several, and failing the whole import over one of
 them is the wrong trade for a tool an agent drives.
 

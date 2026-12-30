@@ -13,6 +13,8 @@ from typing import Any
 import pytest
 
 import dark_slide
+from dark_slide.schema.schema import Schema
+from dark_slide.table.table_resolver import STYLE_KEYS
 from tests import _oracle
 
 FILE = Path(__file__).resolve().parent / "pptx" / "round-trip-cases.json"
@@ -54,6 +56,37 @@ def test_keeps(case: dict[str, Any]) -> None:
 
     assert dark_slide.validate(first) == []
     assert dark_slide.read(dark_slide.to_bytes(first)) == first
+
+
+def test_has_a_case_for_every_field_of_the_deck_or_says_why_it_is_lost() -> None:
+    """So that a field added to the schema cannot be written and quietly not read."""
+    known = {c["field"] for c in CASES} | set(FIXTURE["notRecoverable"])
+    schema = Schema.json_schema()["properties"]
+    slide = schema["slides"]["items"]["properties"]
+    element = slide["elements"]["items"]["properties"]
+    on_an_element = ("element", "text", "image", "shape", "code", "table", "chart", "composite")
+    missing: list[str] = []
+
+    def need(keys: Any, *under: str, but: tuple[str, ...] = ()) -> None:
+        for key in keys:
+            names = [f"{u}.{key}" for u in under]
+            if key not in but and not known.intersection(names):
+                missing.append(" or ".join(names))
+
+    # Those that hold other fields are covered by what they hold.
+    need(schema, "deck", but=("theme", "slides"))
+    need([*schema["theme"]["properties"], "defaultTransition"], "theme")
+    need(slide, "slide", but=("elements", "background", "transition"))
+    need(slide["background"]["properties"], "background")
+    need(slide["transition"]["properties"], "transition")
+    need([*element, "crop", "image", "items"], *on_an_element, but=("style", "animation"))
+    need(element["animation"]["properties"], "animation")
+    need(element["style"]["properties"], "style")
+    need(element["columns"]["items"]["properties"], "column", but=("key", "label", "width"))
+    need([*STYLE_KEYS, "colSpan", "rowSpan"], "cell")
+
+    assert missing == []
+    assert len(known) > 100
 
 
 def test_runs_the_same_cases_as_the_php_engine() -> None:

@@ -55,6 +55,7 @@ from ..helpers import xml as Xml
 from ..helpers.chart_translator import ChartSpec, translate as translate_chart
 from ..helpers.emu import php_round
 from ..helpers.image_fit import cover_rect, image_mime, image_size, same_shape
+from ..reader.code_block import CODE_EXT_URI
 from ..table import composites, table_resolver
 from ..text import box_decoration
 from ..schema.schema import Schema
@@ -116,9 +117,16 @@ _RAD = re.compile(r"^([-+]?[0-9.]+)rad$", re.IGNORECASE)
 _TURN = re.compile(r"^([-+]?[0-9.]+)turn$", re.IGNORECASE)
 
 
-def _inner_xfrm(xfrm: str) -> str:
-    """The content of an ``<a:xfrm>…</a:xfrm>`` wrapper, for a ``<p:xfrm>``."""
-    return xfrm[len("<a:xfrm>") : -len("</a:xfrm>")]
+def _rot_attr(element: dict[str, Any]) -> str:
+    rotation = element.get("rotation")
+    rot = int(php_round(php_float(rotation) * 60000)) if is_numeric(rotation) else 0
+    return f' rot="{rot}"' if rot != 0 else ""
+
+
+def _newlines(text: str) -> str:
+    """Every way of ending a line as ``\\n``: a carriage return left in a run is
+    one more line to whoever reads it."""
+    return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
 def _ucwords(s: str) -> str:
@@ -699,7 +707,7 @@ class PptxWriter:
                 # `<a:p>` index i. Change one split and you must change both.
                 paragraph_count: int | None = None
                 if element.get("type") == "text" and php_truthy(animation.get("byParagraph")):
-                    paragraph_count = len(php_string(_get(element, "content", "")).split("\n"))
+                    paragraph_count = len(_newlines(php_string(_get(element, "content", ""))).split("\n"))
 
                 animated_builds.append(
                     {
@@ -1378,7 +1386,7 @@ class PptxWriter:
             "</p:nvPicPr>"
             f"{blip_fill}"
             "<p:spPr>"
-            f'<a:xfrm><a:off x="{off_x}" y="{off_y}"/><a:ext cx="{ext_w}" cy="{ext_h}"/></a:xfrm>'
+            f'<a:xfrm{_rot_attr(element)}><a:off x="{off_x}" y="{off_y}"/><a:ext cx="{ext_w}" cy="{ext_h}"/></a:xfrm>'
             '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>'
             "</p:spPr>"
             "</p:pic>"
@@ -1518,6 +1526,7 @@ class PptxWriter:
         element_id = _get(element, "id", f"code-{shape_id}")
         language_value = element.get("language")
         language = php_string(language_value) if language_value is not None else None
+        language_attr = f' language="{Xml.attr(language)}"' if language else ""
         code_style = element.get("style")
         code_style = code_style if is_plain_object(code_style) else {}
         body = self._build_highlighted_code_body(code, language, php_float(_get(code_style, "fontSize", 32)))
@@ -1527,7 +1536,9 @@ class PptxWriter:
             "<p:nvSpPr>"
             f'<p:cNvPr id="{shape_id}" name="{Xml.attr(php_string(element_id))}"/>'
             '<p:cNvSpPr txBox="1"/>'
-            "<p:nvPr/>"
+            f'<p:nvPr><p:extLst><p:ext uri="{CODE_EXT_URI}">'
+            f'<ds:code xmlns:ds="{NS_DARK_SLIDE}"{language_attr}/>'
+            "</p:ext></p:extLst></p:nvPr>"
             "</p:nvSpPr>"
             "<p:spPr>"
             f"{xfrm}"
@@ -1543,7 +1554,7 @@ class PptxWriter:
         # same 12pt on the default canvas.
         sz = Emu.hundredths_of_point(DesignUnits.font_pt(font_size_px, self._deck_theme))
         paragraphs = ""
-        for line in code.split("\n"):
+        for line in _newlines(code).split("\n"):
             tokens = SyntaxHighlighter.tokenize(line, language)
             runs = ""
             for token in tokens:
@@ -1588,7 +1599,6 @@ class PptxWriter:
             cells = "".join(self._build_table_cell(cell) for cell in row["cells"])
             rows_xml += f'<a:tr h="{Emu.from_pt(php_float(row["height"]))}">{cells}</a:tr>'
 
-        xfrm = self._xfrm_from_fractions(element)
         element_id = _get(element, "id", f"table-{shape_id}")
 
         # "No Style, No Grid". Every fill and every rule is now stated per cell,
@@ -1609,7 +1619,7 @@ class PptxWriter:
             '<p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr>'
             "<p:nvPr/>"
             "</p:nvGraphicFramePr>"
-            f"<p:xfrm>{_inner_xfrm(xfrm)}</p:xfrm>"
+            f"{self._frame_xfrm(element)}"
             '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
             '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table">'
             "<a:tbl>"
@@ -1789,7 +1799,6 @@ class PptxWriter:
         return None
 
     def _build_chart_frame(self, element: dict[str, Any], shape_id: int, rel_id: str) -> str:
-        xfrm = self._xfrm_from_fractions(element)
         element_id = _get(element, "id", f"chart-{shape_id}")
 
         return (
@@ -1799,7 +1808,7 @@ class PptxWriter:
             "<p:cNvGraphicFramePr/>"
             "<p:nvPr/>"
             "</p:nvGraphicFramePr>"
-            f"<p:xfrm>{_inner_xfrm(xfrm)}</p:xfrm>"
+            f"{self._frame_xfrm(element)}"
             '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
             f'<a:graphicData uri="{NS_CHART}">'
             f'<c:chart xmlns:c="{NS_CHART}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="{rel_id}"/>'
@@ -2183,7 +2192,7 @@ class PptxWriter:
         run_extra = self._run_extra_attrs(style)
 
         paragraphs = ""
-        for line in content.split("\n"):
+        for line in _newlines(content).split("\n"):
             # Heading first — it disqualifies a bullet on the same line.
             heading_level = 0
             is_bullet = False
@@ -2348,11 +2357,12 @@ class PptxWriter:
         y = Emu.from_frac_y(php_float(_get(element, "y", 0)), self._slide_height_emu)
         cx = Emu.from_frac_x(php_float(_get(element, "w", 0)))
         cy = Emu.from_frac_y(php_float(_get(element, "h", 0)), self._slide_height_emu)
-        rotation = element.get("rotation")
-        rot = int(php_round(php_float(rotation) * 60000)) if rotation is not None else 0
-        rot_attr = f' rot="{rot}"' if rot != 0 else ""
 
-        return f'<a:xfrm{rot_attr}><a:off x="{x}" y="{y}"/><a:ext cx="{cx}" cy="{cy}"/></a:xfrm>'
+        return f'<a:xfrm{_rot_attr(element)}><a:off x="{x}" y="{y}"/><a:ext cx="{cx}" cy="{cy}"/></a:xfrm>'
+
+    def _frame_xfrm(self, element: dict[str, Any]) -> str:
+        """The same box as a table's or a chart's frame states it."""
+        return self._xfrm_from_fractions(element).replace("<a:xfrm", "<p:xfrm").replace("</a:xfrm>", "</p:xfrm>")
 
     # ── Media staging ─────────────────────────────────────────────────────
 
@@ -2502,7 +2512,7 @@ class PptxWriter:
         notes = php_string(_get(slide, "notes", ""))
         paragraphs = "".join(
             f'<a:p><a:r><a:rPr lang="en-US" sz="1200"/><a:t>{Xml.text(line)}</a:t></a:r></a:p>'
-            for line in notes.split("\n")
+            for line in _newlines(notes).split("\n")
         )
 
         return (
