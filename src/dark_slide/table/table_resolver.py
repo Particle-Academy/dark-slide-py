@@ -37,6 +37,7 @@ from typing import Any
 from ..helpers import color as Color
 from ..helpers import design_units as DesignUnits
 from ..helpers.emu import php_round
+from ..text.box_decoration import dash_name
 from ..util import is_numeric, is_plain_object, php_float, php_json_encode, php_string
 
 __all__ = ["resolve", "normalize_columns", "column_widths_emu"]
@@ -371,13 +372,17 @@ def _resolve_cell(
         resolved.update(layer)
 
     fill = resolved.get("fill")
+    color = resolved.get("color", DEFAULT_BODY_COLOR)
+    color_hex, color_alpha = Color.parse(color if isinstance(color, str) else None, "0F172A")
 
     return {
         "text": php_string(spec.get("text", "")),
         "bold": bool(resolved.get("bold", False)),
         "italic": bool(resolved.get("italic", False)),
         "underline": bool(resolved.get("underline", False)),
-        "color": _hex(resolved.get("color", DEFAULT_BODY_COLOR), "0F172A"),
+        "color": color_hex,
+        # Only on see-through words.
+        **({"colorAlpha": color_alpha} if color_alpha < 100000 else {}),
         "fill": None if fill is False or fill is None or fill == "none" else _hex(fill, "FFFFFF"),
         "align": _align(resolved.get("align", "left")),
         "anchor": _anchor(resolved.get("anchor", "middle")),
@@ -451,12 +456,12 @@ def _border_side(value: Any, theme: Any = None) -> dict[str, Any] | None:
     if width <= 0:
         return None
 
-    style = php_string(value.get("style", "solid"))
+    style = dash_name(php_string(value.get("style", "solid")))
 
     return {
         "width": width,
         "color": _hex(value.get("color", DEFAULT_BORDER_COLOR), "D9DEE4"),
-        "style": style if style in ("solid", "dash", "dot") else "solid",
+        "style": style if style in ("solid", "dash", "dot", "sysDot") else "solid",
     }
 
 

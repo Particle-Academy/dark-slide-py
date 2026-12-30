@@ -14,7 +14,7 @@ number cannot make a promise the 0.x range does not allow it to keep.
 ### Added
 
 - **`read()` returns a slide's transition and its elements' entrance animations.** `slide.transition` and `element.animation` used to be lost, so writing a read deck again removed every one. PowerPoint's own files read too, where the effect is one the deck has: fade, push and circle transitions; fade, fly-in, wipe and zoom entrances. Any other effect is left out, not replaced by a similar one. Nothing to do.
-  - A transition's `duration` is exact when PowerPoint wrote it. In a file this package wrote only the speed is there, so it comes back as 700 (slow), 250 (fast) or not at all.
+  - A transition's `duration` is exact when the file states it, as PowerPoint's files do and ours do from this version on. A file that only says slow or fast reads as 700 or 250, and one that says neither has no `duration`.
   - A deck-wide `theme.defaultTransition` comes back as the same transition on each slide.
 - **`read()` returns the rest of what this package writes.** Each of these used to be lost, so reading a deck and writing it again removed it. All are new keys; nothing to do.
   - On any element: `rotation`, and `href`. A link is read only with the schemes `http`, `https`, `mailto` and `tel`, or with none; a `javascript:` link in a file never reaches you.
@@ -62,6 +62,10 @@ number cannot make a promise the 0.x range does not allow it to keep.
   - The slide written from a read deck is still 10 inches wide, and as high as its shape asks for. The whole slide is smaller, so it looks the same on a screen. The original size is not kept.
   - A 13.33 by 7.5 inch slide no longer adds `theme.aspectRatio`: it is 16:9, which is what a deck without one means.
 - **Colours a file takes from its theme are read.** A fill, text, border, background, table or chart colour given as "accent 1", or as a lighter, darker or see-through version of one, was left out, and the writer then used its own. It now reads as the colour the slide shows. A shape whose fill and outline were both given that way, and which has words on it, now reads as a `shape` with `content`. Nothing to do.
+- **BREAKING: a shape whose fill cannot be read has `fill: "transparent"`.** The key was left out, and writing the deck again painted the shape in this package's own violet tint. It applies to a picture as a fill, to a colour that cannot be worked out, and to a shape that states no fill because a style gives it one. What to do: nothing, unless you looked for a missing `fill`; look for `transparent` instead. A shape you author without a `fill` still gets the tint.
+- **Gradient and pattern fills of shapes, text boxes and table cells are read as one colour:** the gradient's first, or the pattern's foreground. They were left out. A shape with words and such a fill now reads as a `shape` with `content`. Nothing to do.
+- **BREAKING: a border's `style` reads as `dashed` or `dotted` where the file says `dash` or `sysDot`,** on text boxes and tables. Both words can now be written too; a text box lost its dashes to them, and a table drew a solid rule. PowerPoint's own names (`dash`, `sysDot`, `dot`, `lgDash` and so on) are still written as they are. What to do: if you compare a style you read with `dash` or `sysDot`, compare with `dashed` or `dotted`. fancy-slides up to 0.28.0 draws `dotted` as dashes.
+- **BREAKING: see-through text and text box fills are written see-through.** `rgba(…)` and `#RRGGBBAA` as a text's `color`, in a table cell too, or as a text box's `fill` were written solid, and read back solid. What to do: if a deck states such a colour and you want it solid, state it without the transparency. Text with the `color` `transparent` or `none` can no longer be seen.
 
 ### Fixed
 
@@ -102,6 +106,7 @@ number cannot make a promise the 0.x range does not allow it to keep.
 - **A slide with `transition: {"kind": "none"}` has no transition, whatever `theme.defaultTransition` is.** The theme's transition was written instead. fancy-slides already showed none. If you relied on it, leave `transition` out of the slide.
 - `bullet: true` is the round bullet. It was written as the characters `1` or `true`. Nothing to do.
 - Fly-ins in files saved by LibreOffice are read. Nothing to do.
+- **A slide transition keeps its exact `duration`.** Only slow, medium or fast was written, so 2000 came back as 700 and 500 not at all. The time is now written the way PowerPoint 2010 and later do it, with the old speed beside it for programs that do not know it. Nothing to do.
 
 ## [0.15.3] - 2026-11-10
 

@@ -6,7 +6,7 @@ import re
 
 from .nodes import Node, at, el
 
-__all__ = ["attr", "color", "dash", "number", "opaque"]
+__all__ = ["attr", "color", "dash", "fill_color", "number", "opaque"]
 
 #: The dash names DrawingML has, without ``solid``, which is what no dash means.
 _DASHES = (
@@ -48,6 +48,23 @@ def color(solid_fill: Node | None) -> str | None:
     return f"rgba({r},{g},{b},{'0' if fraction == '' else '0.' + fraction})"
 
 
+def fill_color(properties: Node | None) -> str | None:
+    """What a shape, a text box or a table cell is filled with, as one colour.
+
+    A gradient is its first stop and a pattern its foreground, because the deck
+    has no other fill for them. None when there is none, or none that can be
+    read: a picture, or a colour that cannot be worked out.
+    """
+    for holder in (
+        el(properties, "solidFill"),
+        el(el(el(properties, "gradFill"), "gsLst"), "gs"),
+        el(el(properties, "pattFill"), "fgClr"),
+    ):
+        if holder is not None:
+            return color(holder)
+    return None
+
+
 def opaque(solid_fill: Node | None) -> str | None:
     """The colour, only when it is opaque: for the places that cannot hold a see-through one."""
     value = color(solid_fill)
@@ -55,6 +72,8 @@ def opaque(solid_fill: Node | None) -> str | None:
 
 
 def dash(line: Node | None) -> str | None:
-    """A line's dash name, or None for a solid line or a name DrawingML does not have."""
+    """A line's dash: ``dashed`` and ``dotted`` for the two PowerPoint calls
+    ``dash`` and ``sysDot``, else its own name. None for a solid line or a name
+    DrawingML does not have."""
     name = attr(el(line, "prstDash"), "val")
-    return name if name in _DASHES else None
+    return {"dash": "dashed", "sysDot": "dotted"}.get(name, name) if name in _DASHES else None

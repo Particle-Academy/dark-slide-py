@@ -77,6 +77,7 @@ from ..util import php_float
 from .code_block import read_code
 from .drawing import attr as _attr
 from .drawing import color as _color
+from .drawing import fill_color as _fill_color
 from .drawing import number as _number
 from .group_placement import place_in_groups
 from .nodes import Node as _Node
@@ -943,7 +944,10 @@ class PptxReader:
         radius = box_radius(sp_pr, width, height)
         shape: dict[str, Any] | None = None
         if kind is not None:
-            shape = {"type": "shape", "shape": kind, **paint, **({"radius": radius} if radius is not None else {})}
+            # A fill that cannot be read is none: without one the writer would add its own tint.
+            shape = {"type": "shape", "shape": kind, "fill": "transparent", **paint}
+            if radius is not None:
+                shape["radius"] = radius
 
         text = read_text(body, self._mono_typeface)
         if text is None or (text["empty"] and not is_text_box):
@@ -1016,7 +1020,7 @@ class PptxReader:
         ``noFill`` is stated as ``transparent``, because an absent ``fill``
         writes the default tint and an absent ``stroke`` the theme accent."""
         out: dict[str, Any] = {}
-        fill = _color(_el(sp_pr, "solidFill"))
+        fill = _fill_color(sp_pr)
         if _el(sp_pr, "noFill") is not None:
             out["fill"] = "transparent"
         elif fill is not None:

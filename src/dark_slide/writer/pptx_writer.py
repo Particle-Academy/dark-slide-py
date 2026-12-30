@@ -780,7 +780,20 @@ class PptxWriter:
         if effect == "":
             return ""
 
-        return f'<p:transition spd="{spd}">{effect}</p:transition>'
+        plain = f'<p:transition spd="{spd}">{effect}</p:transition>'
+        duration = spec.get("duration")
+        ms = php_round(php_float(duration)) if is_numeric(duration) else -1
+        if not 0 <= ms <= 2147483647:
+            return plain
+
+        # The exact time is an addition of PowerPoint 2010, and the format wants
+        # such a thing offered beside a version without it.
+        return (
+            '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">'
+            '<mc:Choice xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" Requires="p14">'
+            f'<p:transition spd="{spd}" p14:dur="{int(ms)}">{effect}</p:transition></mc:Choice>'
+            f"<mc:Fallback>{plain}</mc:Fallback></mc:AlternateContent>"
+        )
 
     def _transition_speed(self, duration: Any) -> str:
         if not is_numeric(duration):
@@ -1718,7 +1731,7 @@ class PptxWriter:
         if cell["caps"] != "none":
             r_pr += f' cap="{cell["caps"]}"'
         r_pr += ">"
-        r_pr += f'<a:solidFill><a:srgbClr val="{cell["color"]}"/></a:solidFill>'
+        r_pr += f'<a:solidFill>{Color.srgb(cell["color"], cell.get("colorAlpha", 100000))}</a:solidFill>'
         if cell["fontFamily"] is not None:
             r_pr += f'<a:latin typeface="{Xml.attr(php_string(cell["fontFamily"]))}"/>'
         r_pr += "</a:rPr>"
@@ -2184,7 +2197,7 @@ class PptxWriter:
         # Unstyled text takes the theme's text colour, as fancy-slides draws it.
         # A fixed #0F172A here made every unstyled box invisible on a dark theme.
         theme_text = _get(_get(self._deck_theme, "colors"), "text", "#0F172A")
-        color_hex = Color.parse(php_string(_get(style, "color", theme_text)), "0F172A")[0]
+        color = Color.srgb(*Color.parse(php_string(_get(style, "color", theme_text)), "0F172A"))
         font_family_value = style.get("fontFamily")
         font_family = (
             f'<a:latin typeface="{Xml.attr(php_string(font_family_value))}"/>'
@@ -2234,7 +2247,7 @@ class PptxWriter:
                         paragraph_bold,
                         base_italic,
                         base_underline,
-                        color_hex,
+                        color,
                         font_family,
                         token["b"],
                         token["i"],
@@ -2248,7 +2261,7 @@ class PptxWriter:
                     paragraph_bold,
                     base_italic,
                     base_underline,
-                    color_hex,
+                    color,
                     font_family,
                     False,
                     False,
@@ -2273,7 +2286,7 @@ class PptxWriter:
         base_bold: str,
         base_italic: str,
         base_underline: str,
-        color_hex: str,
+        color: str,
         font_family: str,
         bold: bool,
         italic: bool,
@@ -2283,18 +2296,18 @@ class PptxWriter:
         b = ' b="1"' if bold else base_bold
         i = (' i="1"' if italic else "") or base_italic
         u = base_underline
-        run_color = color_hex
+        run_color = color
         family = font_family
 
         if code:
             # Inline code stays a run — it just switches font and tint, so it
             # reads as code on any theme.
-            run_color = "8B5CF6"
+            run_color = Color.srgb("8B5CF6")
             family = f'<a:latin typeface="{Xml.attr(self._theme_mono)}"/>'
 
         r_pr = (
             f'<a:rPr lang="en-US" sz="{sz}"{b}{i}{u}{extra}>'
-            f'<a:solidFill><a:srgbClr val="{run_color}"/></a:solidFill>{family}</a:rPr>'
+            f'<a:solidFill>{run_color}</a:solidFill>{family}</a:rPr>'
         )
 
         return f"<a:r>{r_pr}<a:t>{Xml.text(text)}</a:t></a:r>"

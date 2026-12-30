@@ -1,8 +1,8 @@
 """The box around a text element, as the deck's ``style`` states it.
 
 The inverse of :mod:`dark_slide.text.box_decoration`. Each part is read only
-when the writer would paint the same thing again; a see-through fill or outline,
-for one, has no way to be stated and is left out. Mirrors PHP ``Reader\\TextBox``.
+when the writer would paint the same thing again; a see-through outline, for one,
+has no way to be stated and is left out. Mirrors PHP ``Reader\\TextBox``.
 """
 
 from __future__ import annotations
@@ -11,7 +11,8 @@ import re
 from typing import Any
 
 from ..text import box_decoration as BoxDecoration
-from .drawing import attr, dash, number, opaque
+from .drawing import attr, dash, fill_color, number, opaque
+from .drawing import color as color_of
 from .nodes import Node, el
 from .pixels import EMU, from_emu, simplest
 
@@ -29,7 +30,7 @@ def box_style(sp_pr: Node | None, body_pr: Node | None, width: int, height: int)
     insets = dict(DEFAULT_INSETS)
     # On any other outline a fill would come back as a filled rectangle.
     if attr(el(sp_pr, "prstGeom"), "prst") in ("", "rect", "roundRect"):
-        fill = opaque(el(sp_pr, "solidFill"))
+        fill = fill_color(sp_pr)
         if fill is not None:
             style["fill"] = fill
         bar = _accent_bar(el(sp_pr, "gradFill"), width)
@@ -110,7 +111,7 @@ def _accent_bar(gradient: Node | None, width: int) -> tuple[dict[str, Any], str]
     if across is None or attr(across, "ang") != "0" or attr(gradient, "rotWithShape") != "0":
         return None
     listed = el(gradient, "gsLst")
-    stops = [(number(stop, "pos"), opaque(stop)) for stop in (listed.children if listed is not None else [])]
+    stops = [(number(stop, "pos"), color_of(stop)) for stop in (listed.children if listed is not None else [])]
     if len(stops) != 4 or any(None in stop for stop in stops):
         return None
     (start, left), (edge, left_end), (following, right_start), (end, right) = stops
@@ -120,6 +121,9 @@ def _accent_bar(gradient: Node | None, width: int) -> tuple[dict[str, Any], str]
     on_right = edge >= 50000
     share = 100000 - following if on_right else edge
     bar: dict[str, Any] = {"color": right if on_right else left}
+    # Only what is beside it may be see-through; the writer's bar is solid.
+    if not bar["color"].startswith("#"):
+        return None
     if share != BoxDecoration.accent_stop({}, width):
         bar["width"] = simplest(
             width * share / 100000,

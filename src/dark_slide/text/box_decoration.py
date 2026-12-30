@@ -34,6 +34,7 @@ __all__ = [
     "accent_inset_emu",
     "accent_stop",
     "body_insets",
+    "dash_name",
     "has_decoration",
     "round_rect_adjust",
     "round_rect_geometry",
@@ -110,31 +111,36 @@ def _fill(style: dict[str, Any], width_emu: int, theme: Any = None) -> str:
     if bar is None:
         if not has_fill:
             return "<a:noFill/>"
-        hex_value = Color.parse(php_string(fill_value), "FFFFFF")[0]
-        return f'<a:solidFill><a:srgbClr val="{hex_value}"/></a:solidFill>'
+        return f'<a:solidFill>{Color.srgb(*Color.parse(php_string(fill_value), "FFFFFF"))}</a:solidFill>'
 
-    bar_hex = Color.parse(php_string(bar.get("color", "#8B5CF6")), "8B5CF6")[0]
-    rest_hex = Color.parse(php_string(fill_value) if has_fill else "#FFFFFF", "FFFFFF")[0]
+    painted = Color.srgb(Color.parse(php_string(bar.get("color", "#8B5CF6")), "8B5CF6")[0])
+    rest = Color.srgb(*Color.parse(php_string(fill_value) if has_fill else "#FFFFFF", "FFFFFF"))
 
     pos = accent_stop(bar, width_emu, theme)
 
     if bar.get("side", "left") == "right":
         edge = 100000 - pos
         stops = (
-            f'<a:gs pos="0"><a:srgbClr val="{rest_hex}"/></a:gs>'
-            f'<a:gs pos="{edge - 1}"><a:srgbClr val="{rest_hex}"/></a:gs>'
-            f'<a:gs pos="{edge}"><a:srgbClr val="{bar_hex}"/></a:gs>'
-            f'<a:gs pos="100000"><a:srgbClr val="{bar_hex}"/></a:gs>'
+            f'<a:gs pos="0">{rest}</a:gs>'
+            f'<a:gs pos="{edge - 1}">{rest}</a:gs>'
+            f'<a:gs pos="{edge}">{painted}</a:gs>'
+            f'<a:gs pos="100000">{painted}</a:gs>'
         )
     else:
         stops = (
-            f'<a:gs pos="0"><a:srgbClr val="{bar_hex}"/></a:gs>'
-            f'<a:gs pos="{pos}"><a:srgbClr val="{bar_hex}"/></a:gs>'
-            f'<a:gs pos="{pos + 1}"><a:srgbClr val="{rest_hex}"/></a:gs>'
-            f'<a:gs pos="100000"><a:srgbClr val="{rest_hex}"/></a:gs>'
+            f'<a:gs pos="0">{painted}</a:gs>'
+            f'<a:gs pos="{pos}">{painted}</a:gs>'
+            f'<a:gs pos="{pos + 1}">{rest}</a:gs>'
+            f'<a:gs pos="100000">{rest}</a:gs>'
         )
 
     return f'<a:gradFill flip="none" rotWithShape="0"><a:gsLst>{stops}</a:gsLst><a:lin ang="0" scaled="0"/></a:gradFill>'
+
+
+def dash_name(style: str) -> str:
+    """What DrawingML calls a dash: ``dashed`` and ``dotted`` are its ``dash``
+    and ``sysDot``; any other name is its own."""
+    return {"dashed": "dash", "dotted": "sysDot"}.get(style, style)
 
 
 def _line(style: dict[str, Any], theme: Any = None) -> str:
@@ -151,7 +157,7 @@ def _line(style: dict[str, Any], theme: Any = None) -> str:
 
     hex_value = Color.parse(php_string(border.get("color", "#CBD5E1")), "CBD5E1")[0]
     dash = (
-        f'<a:prstDash val="{Xml.attr(php_string(border["style"]))}"/>'
+        f'<a:prstDash val="{Xml.attr(dash_name(php_string(border["style"])))}"/>'
         if border.get("style", "solid") != "solid"
         else ""
     )

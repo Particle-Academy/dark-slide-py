@@ -83,3 +83,10 @@ def parse(color: str | None, fallback_hex: str = "000000") -> tuple[str, int]:
         return (named, 100000)
 
     return (fallback_hex, 100000)
+
+
+def srgb(hex_value: str, alpha: int = 100000) -> str:
+    """A colour as DrawingML states it, with its transparency only when it has any."""
+    if alpha >= 100000:
+        return f'<a:srgbClr val="{hex_value}"/>'
+    return f'<a:srgbClr val="{hex_value}"><a:alpha val="{alpha}"/></a:srgbClr>'

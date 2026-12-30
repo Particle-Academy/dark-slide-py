@@ -17,7 +17,7 @@ import json
 import re
 from typing import Any
 
-from .drawing import attr, color, number, opaque
+from .drawing import attr, color, dash, fill_color, number, opaque
 from .nodes import Node, body_text, el
 from .pixels import from_emu, from_hundredths
 from .text_body import ALIGNMENTS
@@ -233,7 +233,7 @@ def _cell(tc: Node) -> dict[str, Any]:
         "covered": attr(tc, "hMerge") in ("1", "true") or attr(tc, "vMerge") in ("1", "true"),
         "colSpan": 1 if col_span is None else col_span,
         "rowSpan": 1 if row_span is None else row_span,
-        "fill": color(el(tc_pr, "solidFill")),
+        "fill": fill_color(tc_pr),
         "color": color(el(look, "solidFill")),
         "bold": attr(look, "b") == "1",
         "italic": attr(look, "i") == "1",
@@ -258,13 +258,13 @@ def _border(line: Node | None) -> Any:
     width = 9525 if attr(line, "w") == "" else number(line, "w")
     if line_color is None or not width:
         return None
-    dash = attr(el(line, "prstDash"), "val")
+    pattern = dash(line)
 
     # A table rule is solid, dashed or dotted; any other pattern is drawn solid.
     return {
         "width": from_emu(width, 4),
         "color": line_color,
-        **({"style": dash} if dash in ("dash", "dot") else {}),
+        **({"style": pattern} if pattern in ("dashed", "dotted", "dot") else {}),
     }
 
 

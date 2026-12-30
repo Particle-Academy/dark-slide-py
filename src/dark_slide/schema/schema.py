@@ -444,7 +444,7 @@ def _style_json_schema() -> dict[str, Any]:
                     },
                     "style": {
                         "type": "string",
-                        "description": "\"solid\" (default), or a DrawingML dash name such as \"dash\" or \"sysDot\".",
+                        "description": "\"solid\" (default), \"dashed\", \"dotted\", or another DrawingML dash name such as \"lgDash\".",
                     },
                 },
             },

@@ -79,6 +79,32 @@ payload = dark_slide.to_bytes(result["schema"])
   `OfficeTemplateRefused`. Every limit can be set:
   `dark_slide.read(data, {"limits": {"maxEntries": 500}})`. The README lists them.
 
+## What is lost without a word
+
+These changes happen without a word: no error, and nothing in the result says so.
+If one matters to your app, keep the original file, and show a deck you did not
+write as read-only.
+
+In a deck this package wrote itself:
+
+- An SVG picture with `contain`, `cover` or `scale-down` is stretched, and reads as `fill`.
+- A background's `imageFit` is ignored: the picture is stretched.
+- `weight` is bold or not. 600 comes back as 700; 300 and 500 are lost.
+- An `accentBar` at the top or bottom becomes one at the left.
+- An outline, an accent bar and the fill or rules of a table cell are written solid, however see-through they were.
+
+In a deck from another program:
+
+- Everything on the master and the layout: a template comes back without its artwork.
+- Shapes other than `rect`, `rounded-rect`, `ellipse`, `triangle`, `line` and `arrow`, connectors, SmartArt, ink and comments. A shape with words keeps the words.
+- A gradient or pattern becomes its first or foreground colour. A picture as a fill is no fill.
+- Colours and sizes a shape, a placeholder or a table takes from a style. Text that states no size or colour is written at 28 pixels in the deck's text colour, and a shape that states no outline gets one in the accent colour.
+- A link, colour, size or typeface on part of a text. The text takes the look of its first words.
+- The sizes of text in a chart.
+- Numbering starts again after an item with a line break in it, and its later lines lose their indent.
+- Shadows and other effects, and transitions other than fade, push and circle and entrances other than fade, fly-in, zoom and wipe.
+- The size of the slide. It is written 10 inches wide, in the same shape.
+
 ## Agent guide
 
 Building a deck with an LLM? `dark_slide.guide()` (the shipped
