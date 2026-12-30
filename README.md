@@ -133,6 +133,14 @@ model are **skipped, never raised** — a deck out of
 PowerPoint always contains several, and failing the whole import over one of
 them is the wrong trade for a tool an agent drives.
 
+**Files from other programs.** A deck states lengths on a canvas 1920 wide, so a
+length is read as its share of the slide it is on: 18pt on PowerPoint's 13.33 inch
+slide is `fontSize: 36`. The slide this package writes is always 10 inches wide, with
+the shape the deck has. Colours given by the theme's names read as the colours
+they stand for, with `lumMod`, `lumOff`, `tint`, `shade` and `alpha` applied. What a
+shape takes from a style, a placeholder or the master (its size of type, for one)
+is not looked up, and is left out.
+
 A `direction`, on a slide transition, a fly-in and a wipe alike, is the side it
 comes from: `left` = from the left edge, `right` = from the right edge, `up` =
 from the bottom edge moving up, `down` = from the top edge moving down.

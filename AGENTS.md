@@ -54,6 +54,9 @@ payload = dark_slide.to_bytes(result["schema"])
 
 ## Traps
 
+- **A length is a share of the slide**, on a canvas 1920 wide: 18pt read from a
+  13.33 inch PowerPoint slide is `fontSize: 36`. The slide written is always 10
+  inches wide.
 - **`direction` is the side it comes from**, on a slide transition, a fly-in and
   a wipe alike: `left` = from the left edge, `right` = from the right edge,
   `up` = from the bottom edge moving up, `down` = from the top edge moving down.

@@ -57,6 +57,11 @@ number cannot make a promise the 0.x range does not allow it to keep.
   - What to do: if you chose a direction by how the deck looked in fancy-slides, nothing. If you chose it by how it looked in PowerPoint, swap `left` and `right` on slide transitions and wipes, and `up` and `down` on fly-ins.
   - A file written by an earlier version still plays in PowerPoint as it always did, and now reads as what it plays: a slide transition written as `left` reads as `right`, a wipe the same, and a fly-in written as `up` reads as `down`. Write such a deck again from its own data, not from the old file, to get the direction you asked for.
   - A wipe with no direction now comes from the left; it came from the right. A slide transition with none still comes from the right, and reads as `right`.
+- **BREAKING: lengths read from a slide that is not 10 inches wide are in proportion to it.** PowerPoint's own default slide is 13.33 inches wide, and its text sizes, padding, borders, corners, spacing and table heights read a third too large next to the slide. 18pt on such a slide now reads as `fontSize: 36`, not 48. Slides 10 inches wide, which is what this package writes, read as before.
+  - What to do: if you scaled the lengths of such decks yourself, stop. If you stored reads, read the files again. If you want the point size PowerPoint shows, work it out from the slide's width in the file.
+  - The slide written from a read deck is still 10 inches wide, and as high as its shape asks for. The whole slide is smaller, so it looks the same on a screen. The original size is not kept.
+  - A 13.33 by 7.5 inch slide no longer adds `theme.aspectRatio`: it is 16:9, which is what a deck without one means.
+- **Colours a file takes from its theme are read.** A fill, text, border, background, table or chart colour given as "accent 1", or as a lighter, darker or see-through version of one, was left out, and the writer then used its own. It now reads as the colour the slide shows. A shape whose fill and outline were both given that way, and which has words on it, now reads as a `shape` with `content`. Nothing to do.
 
 ### Fixed
 
