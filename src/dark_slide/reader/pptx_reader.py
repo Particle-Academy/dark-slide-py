@@ -66,11 +66,13 @@ from typing import Any
 
 from ..archive import office_template
 from ..archive.part_xml import is_refused
-from ..archive.source_archive import DEFAULTS as SOURCE_ARCHIVE_DEFAULTS, SourceArchive
+from ..archive.source_archive import SourceArchive
 from ..exceptions import ArchiveRefused
 from ..helpers import design_units as DesignUnits
 from ..helpers import emu as Emu
 from ..helpers.image_fit import cover_rect, image_size, same_shape
+from ..helpers.link import is_allowed_link
+from ..limits import archive_limits, limits_from
 from ..util import php_float
 from .code_block import read_code
 from .drawing import attr as _attr
@@ -212,13 +214,12 @@ def _extension(path: str) -> str:
     return "" if idx < 0 else base[idx + 1 :].lower()
 
 
-def read_bounded(path: str) -> bytes:
+def read_bounded(path: str, limit: int) -> bytes:
     """A package file, read with the archive guard's size bound before any
     allocation past it (PHP's `SourceArchive::fromPath`). A missing file is
     still `FileNotFoundError`, as it always was here."""
     if not os.path.isfile(path):
         raise FileNotFoundError(f"File not found: {path}")
-    limit = SOURCE_ARCHIVE_DEFAULTS["maxArchiveBytes"]
     with open(path, "rb") as handle:
         data = handle.read(limit + 1)
     if len(data) > limit:
@@ -249,23 +250,8 @@ _SHAPES = {
     "rightArrow": "arrow",
 }
 
-#: What a link may point at. The file is untrusted, and a deck's ``href`` ends up in a page.
-_LINK_SCHEMES = ("http", "https", "mailto", "tel")
 
-#: In UTF-8 bytes.
-_MAX_LINK = 8192
-
-#: Bytes of code one read() will highlight again to check that it is code.
-_CODE_BUDGET = 500000
-
-#: Chart points one read() will make up for a count the file claims but does not fill.
-_BLANK_POINTS = 100000
-
-#: Groups inside groups past this depth are passed over.
-_MAX_GROUP_DEPTH = 32
-
-
-def _with_animations(elements: list[dict[str, Any]], slide: _Node) -> list[dict[str, Any]]:
+def _with_animations(elements: list[dict[str, Any]], slide: _Node, max_depth: int) -> list[dict[str, Any]]:
     """The elements with their entrance animations, and without the shape ids
     the timing tree names them by."""
     shapes = [
@@ -275,7 +261,7 @@ def _with_animations(elements: list[dict[str, Any]], slide: _Node) -> list[dict[
         }
         for element in elements
     ]
-    for i, animation in read_animations(slide, shapes).items():
+    for i, animation in read_animations(slide, shapes, max_depth).items():
         elements[i]["animation"] = animation
     return elements
 
@@ -351,8 +337,10 @@ class PptxReader:
     def __init__(self) -> None:
         #: By rId: type, target (the part in the package), raw (as written), external.
         self._current_slide_rels: dict[str, dict[str, Any]] = {}
-        #: What is left of _CODE_BUDGET and _BLANK_POINTS.
-        self._budget = {"code": _CODE_BUDGET, "points": _BLANK_POINTS}
+        #: What this read keeps to: :mod:`dark_slide.limits`.
+        self._limits = limits_from(None)
+        #: What is left of ``maxCodeCharacters`` and ``maxBlankChartPoints``.
+        self._budget = {"code": 0, "points": 0}
         #: The groups around the element being read, outermost first.
         self._groups: list[dict[str, Any]] = []
         #: The mono typeface this deck was written with, read back from the
@@ -377,7 +365,9 @@ class PptxReader:
         self._slide_number = 0
         self._slide_fallback_ids = 0
 
-    def read(self, data: bytes | bytearray | str | os.PathLike[str]) -> dict[str, Any]:
+    def read(
+        self, data: bytes | bytearray | str | os.PathLike[str], options: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
         """Read from bytes OR a filesystem path.
 
         PHP's ``read`` takes a path and the Node port's takes bytes — the two
@@ -385,22 +375,23 @@ class PptxReader:
         other's caller wrong, this accepts both.
         """
         if isinstance(data, (bytes, bytearray)):
-            return self.from_bytes(bytes(data))
-        return self.from_bytes(read_bounded(os.fspath(data)))
+            return self.from_bytes(bytes(data), options)
+        return self.from_bytes(read_bounded(os.fspath(data), limits_from(options)["maxArchiveBytes"]), options)
 
-    def from_bytes(self, data: bytes) -> dict[str, Any]:
+    def from_bytes(self, data: bytes, options: dict[str, Any] | None = None) -> dict[str, Any]:
+        self._limits = limits_from(options)
         # Everything this read returns is derived from these bytes, here or
         # below. The counters start over on every call because one reader
         # instance may be handed a second file.
         self._slide_number = 0
         self._slide_fallback_ids = 0
-        self._budget = {"code": _CODE_BUDGET, "points": _BLANK_POINTS}
+        self._budget = {"code": self._limits["maxCodeCharacters"], "points": self._limits["maxBlankChartPoints"]}
 
         # The bounded archive guard (PHP / Node SourceArchive): bombs, unsafe
         # names, forged sizes and corrupt records are refused with
         # ArchiveRefused (a ValueError, as a damaged zip always was here) before
         # any part is parsed. `zipfile` had none of these limits.
-        archive = SourceArchive.open(bytes(data))
+        archive = SourceArchive.open(bytes(data), archive_limits(self._limits))
         # Classified next: a .potm or a cross-family declaration is refused
         # before any part is parsed.
         source_kind = office_template.kind(archive)
@@ -641,10 +632,9 @@ class PptxReader:
     def _link(self, node: _Node) -> str | None:
         """Where a whole element links to, or None.
 
-        Only a target outside the file, only http, https, mailto, tel or an
-        address without a scheme, and never one with a control character in it,
-        which a browser drops before it looks at the scheme. A jump inside the
-        deck has no field to go in. Mirrors PHP ``PptxReader::link``.
+        Only a target outside the file, and only what ``is_allowed_link`` allows:
+        the file is untrusted, and a deck's ``href`` ends up in a page. A jump
+        inside the deck has no field to go in. Mirrors PHP ``PptxReader::link``.
 
         (A refused link would go on a future list of what a read left out.)
         """
@@ -653,11 +643,7 @@ class PptxReader:
         if rel is None or not rel["external"] or not rel["type"].endswith("/hyperlink"):
             return None
         href: str = rel["raw"]
-        if href == "" or len(href.encode("utf-8")) > _MAX_LINK or re.search(r"^ |[\x00-\x1F\x7F]", href):
-            return None
-        # What stands before the first colon is a scheme unless a path began.
-        scheme = re.match(r"([^:/?#]*):", href)
-        return None if scheme is not None and scheme.group(1).lower() not in _LINK_SCHEMES else href
+        return href if is_allowed_link(href, self._limits["maxLinkLength"]) else None
 
     def _read_notes_for(self, slide_rels_xml: bytes) -> str | None:
         if slide_rels_xml == b"":
@@ -696,7 +682,7 @@ class PptxReader:
         self._groups = []
         tree = _el(_el(root, "cSld"), "spTree")
         if tree is not None:
-            slide["elements"] = _with_animations(self._read_tree(tree), root)
+            slide["elements"] = _with_animations(self._read_tree(tree), root, self._limits["maxAnimationDepth"])
         transition = read_transition(root)
         if transition is not None:
             slide["transition"] = transition
@@ -715,12 +701,12 @@ class PptxReader:
         are not, because they are the same thing drawn again.
 
         Passed over: connectors, ink, and groups nested deeper than
-        ``_MAX_GROUP_DEPTH``.
+        ``maxGroupDepth``.
         """
         elements: list[dict[str, Any]] = []
         for node in tree.children:
             if node.name == "grpSp":
-                if len(self._groups) < _MAX_GROUP_DEPTH:
+                if len(self._groups) < self._limits["maxGroupDepth"]:
                     self._groups.append(_group_space(node))
                     elements.extend(self._read_tree(node))
                     self._groups.pop()
@@ -855,10 +841,9 @@ class PptxReader:
     def _element_id(self, c_nv_pr: _Node | None, prefix: str = "imported-") -> str:
         """The name the file gives an element, or one from its place in the file.
 
-        An empty name is a name: PHP and Node keep it, so this does too.
+        An empty name is no name: a deck's ids must say something.
         """
-        name = _at(c_nv_pr, "name") if c_nv_pr is not None else None
-        return self._next_fallback_id(prefix) if name is None else name
+        return _attr(c_nv_pr, "name") or self._next_fallback_id(prefix)
 
     def _next_fallback_id(self, prefix: str = "imported-") -> str:
         """An id for an element whose ``<p:cNvPr>`` carries no ``name``.
@@ -891,7 +876,7 @@ class PptxReader:
         width = Emu.from_frac_x(base["w"])
         height = Emu.from_frac_y(base["h"], self._written_height())
 
-        code = read_code(sp, sp_pr, body, self._mono_typeface, self._budget) if is_text_box else None
+        code = read_code(sp, sp_pr, body, self._mono_typeface, self._budget, self._limits) if is_text_box else None
         if code is not None:
             return {**base, "type": "code", **code}
 

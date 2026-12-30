@@ -105,7 +105,7 @@ def _fill(style: dict[str, Any], width_emu: int, theme: Any = None) -> str:
     bar = style.get("accentBar")
     bar = bar if is_plain_object(bar) else None
     fill_value = style.get("fill")
-    has_fill = "fill" in style and fill_value is not False and fill_value != "none"
+    has_fill = "fill" in style and fill_value is not False and fill_value not in ("none", "transparent")
 
     if bar is None:
         if not has_fill:

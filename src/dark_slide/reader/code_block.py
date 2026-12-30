@@ -26,20 +26,16 @@ CODE_EXT_URI = "urn:particle-academy:dark-slide:code"
 
 _BACKGROUND = "#0F172A"
 
-#: Highlighting takes longer than its input is long, so both are bounded, in UTF-8 bytes.
-_MAX_LINE = 5000
-_MAX_LANGUAGE = 64
-
 
 def read_code(
-    sp: Node, sp_pr: Node | None, body: Node | None, mono: str, budget: dict[str, int]
+    sp: Node, sp_pr: Node | None, body: Node | None, mono: str, budget: dict[str, int], limits: dict[str, int]
 ) -> dict[str, Any] | None:
     """``budget["code"]`` is how many more bytes this read may highlight; reduced by what was used."""
     note = _note(sp)
     if note is None or body is None or color(el(sp_pr, "solidFill")) != _BACKGROUND:
         return None
     language = attr(note, "language")
-    if len(language.encode("utf-8")) > _MAX_LANGUAGE:
+    if len(language.encode("utf-8")) > limits["maxCodeLanguageLength"]:
         return None
 
     lines: list[str] = []
@@ -69,7 +65,7 @@ def read_code(
             runs.append((text, color(el(r_pr, "solidFill"))))
         length = len(line.encode("utf-8"))
         budget["code"] -= length
-        if length > _MAX_LINE or budget["code"] < 0 or runs != _highlighted(line, language):
+        if length > limits["maxCodeLineLength"] or budget["code"] < 0 or runs != _highlighted(line, language):
             return None
         lines.append(line)
     if size is None:

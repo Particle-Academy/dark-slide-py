@@ -66,12 +66,15 @@ payload = dark_slide.to_bytes(result["schema"])
   (`{"fonts": {typeface: {variant: path | bytes}}}`), never through the deck.
   Refusals are raised together as `FontEmbeddingException` before anything is
   written. Rendering is verified in LibreOffice only.
+- **`href` is `http`, `https`, `mailto`, `tel` or an address without a scheme.**
+  Any other is left out, by the writer and the reader alike.
 - **`read()` is best-effort**: constructs it cannot model are skipped, never
   raised. It is deterministic, so two reads of the same structure diff to
   nothing.
 - **Untrusted archives:** the archive guard raises `ArchiveRefused` (a
   `ValueError`); `.potm` and another family's template raise
-  `OfficeTemplateRefused`.
+  `OfficeTemplateRefused`. Every limit can be set:
+  `dark_slide.read(data, {"limits": {"maxEntries": 500}})`. The README lists them.
 
 ## Agent guide
 

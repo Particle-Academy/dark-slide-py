@@ -25,9 +25,6 @@ __all__ = ["read_animations", "read_transition"]
 #: A time in the file is a 32-bit count of milliseconds.
 _MAX_MS = 2147483647
 
-#: PowerPoint nests an effect two levels below its click; nothing nests deeper.
-_MAX_NESTING = 4
-
 _TRIGGERS = {"clickEffect": "on-click", "withEffect": "with-prev", "afterEffect": "after-prev"}
 # The file names the way the slide moves; the deck's left and right, the side it comes from.
 _PUSHES = {"": "right", "l": "right", "r": "left", "u": "up", "d": "down"}
@@ -81,13 +78,14 @@ def read_transition(slide: Node) -> dict[str, Any] | None:
     return out
 
 
-def read_animations(slide: Node, shapes: list[dict[str, Any]]) -> dict[int, dict[str, Any]]:
+def read_animations(slide: Node, shapes: list[dict[str, Any]], max_depth: int) -> dict[int, dict[str, Any]]:
     """The entrance animation of each element, by its place in ``shapes``.
 
     A shape is ``{"spid": str, "paragraphs": int | None}``, with ``None`` for
-    anything but text.
+    anything but text. ``max_depth`` is the levels searched below a click;
+    PowerPoint puts an effect on the second.
     """
-    kept = _kept(_builds(slide), shapes)
+    kept = _kept(_builds(slide, max_depth), shapes)
 
     # ``order`` is stated only when the slide plays its elements in another order
     # than it draws them; otherwise the drawing order says it.
@@ -194,7 +192,7 @@ def _is_paragraph_build(builds: list[Build], ats: list[int], paragraphs: int | N
     )
 
 
-def _builds(slide: Node) -> list[Build]:
+def _builds(slide: Node, max_depth: int) -> list[Build]:
     """Every build in the slide's main sequence, in the order they play."""
     root = el(el(el(_slide_part(slide, "timing"), "tnLst"), "par"), "cTn")
     main = None
@@ -208,7 +206,7 @@ def _builds(slide: Node) -> list[Build]:
     for step, click in enumerate(_children(el(main, "childTnLst"))):
         effects: list[tuple[Node, int, int | None]] = []
         for par in _children(el(el(click, "cTn"), "childTnLst")):
-            _effect_nodes(par, 0, 1, effects)
+            _effect_nodes(par, 0, max_depth, effects)
         lead: Build | None = None
         for time_node, wait, own in effects:
             begin = wait + (own or 0)
@@ -225,14 +223,14 @@ def _builds(slide: Node) -> list[Build]:
     return builds
 
 
-def _effect_nodes(par: Node, wait: int, level: int, found: list[tuple[Node, int, int | None]]) -> None:
+def _effect_nodes(par: Node, wait: int, levels: int, found: list[tuple[Node, int, int | None]]) -> None:
     """The effect nodes below one click.
 
     Each with how long the nodes around it wait and how long it waits itself
     (``None`` when it waits for something else). PowerPoint puts a level between
     the click and the effect; this package does not.
     """
-    time_node = el(par, "cTn") if par.name == "par" else None
+    time_node = el(par, "cTn") if levels > 0 and par.name == "par" else None
     if time_node is None:
         return
     condition = el(el(time_node, "stCondLst"), "cond")
@@ -242,9 +240,8 @@ def _effect_nodes(par: Node, wait: int, level: int, found: list[tuple[Node, int,
     if (at(time_node, "presetClass") or "") != "":
         found.append((time_node, wait, own))
         return
-    if level < _MAX_NESTING:
-        for child in _children(el(time_node, "childTnLst")):
-            _effect_nodes(child, min(_MAX_MS, wait + (own or 0)), level + 1, found)
+    for child in _children(el(time_node, "childTnLst")):
+        _effect_nodes(child, min(_MAX_MS, wait + (own or 0)), levels - 1, found)
 
 
 def _trigger(node_type: str, lead: Build | None, begin: int, own: int) -> tuple[str | None, int]:

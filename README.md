@@ -101,8 +101,8 @@ Module-level functions — the same call shape as the peers' static methods.
 | `validate_and_repair(deck)` | `{ok, schema, errors}` — heuristic repairs, never mutates the input |
 | `to_bytes(deck, options=None)` | `bytes` |
 | `write(deck, path, options=None)` | `{path, bytes, slides}` — **synchronous** |
-| `read(data)` | a deck, from **bytes or a path** |
-| `from_bytes(data)` | the bytes-only alias |
+| `read(data, options=None)` | a deck, from **bytes or a path**; `options` holds the [limits](#limits) |
+| `from_bytes(data, options=None)` | the bytes-only alias |
 | `describe(deck)` | a plain-text summary for an agent tool |
 | `json_schema()` | JSON Schema, for LLM tool registration |
 | `version()` / `__version__` | this package's version |
@@ -183,6 +183,34 @@ member is copied as its original record. Refused with `OfficeTemplateRefused`
 are not handled: there is no ODF presentation reader.
 
 ---
+
+### Limits
+
+A file can come from anyone, so a read is bounded. Every bound is yours to set:
+raise one for files you trust, lower one to be stricter.
+
+```python
+deck = dark_slide.read("huge.pptx", {"limits": {"maxArchiveBytes": 200_000_000}})
+```
+
+| Limit | Default | Past it |
+| --- | --- | --- |
+| `maxArchiveBytes` | 67108864 | the file is refused: its size |
+| `maxEntries` | 16384 | the file is refused: how many parts it holds |
+| `maxPartBytes` | 67108864 | the file is refused: one part, expanded |
+| `maxExpandedBytes` | 268435456 | the file is refused: all parts, expanded |
+| `maxCompressionRatio` | 1000 | the file is refused: how much a part expands |
+| `maxGroupDepth` | 32 | what is in a deeper group is left out |
+| `maxLinkLength` | 8192 | the link is left out, by the writer too |
+| `maxCodeCharacters` | 500000 | later code blocks in the file read as text |
+| `maxCodeLineLength` | 5000 | the code block reads as text |
+| `maxCodeLanguageLength` | 64 | the code block reads as text |
+| `maxBlankChartPoints` | 100000 | points the file claims but does not hold are left out |
+| `maxAnimationDepth` | 4 | an effect nested deeper below its click is left out |
+
+Lengths of text are UTF-8 bytes. `convert_template()` takes the first five, and `write()` and `to_bytes()`
+take `maxLinkLength`. A name that is not in the table, or a value that is not a
+whole number, raises `ArchiveRefused` with the reason `archive_limits`.
 
 ## Moving between runtimes
 

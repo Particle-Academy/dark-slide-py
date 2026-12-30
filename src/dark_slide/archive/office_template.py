@@ -127,15 +127,15 @@ def kind(archive: SourceArchive) -> str:
     return DOCUMENT
 
 
-def convert(data: bytes, to: str | None = None) -> bytes:
+def convert(data: bytes, to: str | None = None, limits: dict[str, int] | None = None) -> bytes:
     """Turn a template into its document twin, or a document into its template.
-    `to` None flips whichever it is.
+    `to` None flips whichever it is. `limits` is what the archive guard keeps to.
 
     Raises `OfficeTemplateRefused`, and `ArchiveRefused` through the archive guard.
     """
     if to is not None and to not in (DOCUMENT, TEMPLATE):
         raise OfficeTemplateRefused("bad_target")
-    archive = SourceArchive.open(data)
+    archive = SourceArchive.open(data, limits)
     current = kind(archive)
     if to is None:
         to = DOCUMENT if current == TEMPLATE else TEMPLATE
@@ -176,7 +176,7 @@ def convert(data: bytes, to: str | None = None) -> bytes:
         raise OfficeTemplateRefused("not_convertible")
 
     out = _rebuild(archive, replacements)
-    if kind(SourceArchive.open(out)) != to:
+    if kind(SourceArchive.open(out, limits)) != to:
         raise AssertionError("Template conversion did not produce the requested kind.")
     return out
 

@@ -55,6 +55,8 @@ from ..helpers import xml as Xml
 from ..helpers.chart_translator import ChartSpec, translate as translate_chart
 from ..helpers.emu import php_round
 from ..helpers.image_fit import cover_rect, image_mime, image_size, same_shape
+from ..helpers.link import is_allowed_link
+from ..limits import CONTENT as LIMITS
 from ..reader.code_block import CODE_EXT_URI
 from ..table import composites, table_resolver
 from ..text import box_decoration
@@ -161,6 +163,7 @@ class PptxWriter:
         temp_dir: str | None = None,
         allow_http_images: bool = False,
         fonts: EmbeddedFonts | None = None,
+        max_link_length: int = LIMITS["maxLinkLength"],
     ) -> None:
         #: Kept for signature parity with the peers. This port assembles the
         #: archive in memory, so nothing is ever written here.
@@ -171,6 +174,8 @@ class PptxWriter:
         #: Fonts the host asked to embed, already validated and EOT-wrapped.
         #: ``None`` writes no font parts and changes no bytes.
         self.fonts = fonts
+        #: An ``href`` of more UTF-8 bytes is left out.
+        self.max_link_length = max_link_length
 
         self._media_counter = 0
         self._chart_counter = 0
@@ -1272,10 +1277,11 @@ class PptxWriter:
         """Inject ``<a:hlinkClick>`` into the shape's first ``<p:cNvPr>``.
 
         The relationship and drawingml namespaces are already declared on the
-        slide root, so the injected element needs no ``xmlns`` of its own.
+        slide root, so the injected element needs no ``xmlns`` of its own. A link
+        that is not allowed is left out: whoever clicks it did not write it.
         """
         href = element.get("href")
-        if not isinstance(href, str) or href == "" or xml == "":
+        if not isinstance(href, str) or xml == "" or not is_allowed_link(href, self.max_link_length):
             return xml
 
         rel_id = f"rIdLink{shape_id}"

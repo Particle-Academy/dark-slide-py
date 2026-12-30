@@ -24,6 +24,7 @@ number cannot make a promise the 0.x range does not allow it to keep.
   - On a chart: the colours of a scatter chart, and of an area.
   - On the slide and the deck: `layout`, where it is one of this package's own, and `metadata.author`.
 - **Code blocks are written with a small note that says they are code, and its language.** It sits in the place the format keeps for such notes, and PowerPoint ignores it.
+- **Every limit on reading a file can be set.** `read()` takes `limits`: the archive's sizes, how deep groups may nest, how long a link or a line of code may be, and more. The README lists them with their defaults, which are the values used until now. The writer and `convert_template()` take the ones that apply to them. An unknown name or a value that is not a whole number is refused. Nothing to do.
 
 ### Changed
 
@@ -77,7 +78,9 @@ number cannot make a promise the 0.x range does not allow it to keep.
 - An outline another program states as solid is no longer read as dashed. Nothing to do.
 - A chart part that claims a huge number of empty points can no longer make a read return them all: 100,000 blank points a file is the limit. Nothing to do.
 - A heading marker followed by a non-breaking space is text, and a number beside an accented letter in code is coloured, as in the PHP package. Nothing to do.
-- An element whose name in the file is empty, and a deck whose title is empty, read as empty, as in the PHP package. They read as a made-up id and `Imported`. Nothing to do, unless you relied on either.
+- A deck whose title is empty in the file reads as empty, as in the PHP package. It read as `Imported`. Nothing to do, unless you relied on it.
+- **`fill: "transparent"` on a text box writes no fill.** It painted the box white. Nothing to do.
+- **The writer leaves out a link that `read()` would refuse.** Only `http`, `https`, `mailto`, `tel` and addresses without a scheme are written; the element is written without a link otherwise. If you link to anything else, use a page address instead.
 
 ## [0.15.3] - 2026-11-10
 

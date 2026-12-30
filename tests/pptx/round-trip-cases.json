@@ -13225,6 +13225,45 @@
         }
       },
       "note": "an empty title"
+    },
+    {
+      "field": "style.fill",
+      "slide": {
+        "elements": [
+          {
+            "id": "t",
+            "type": "text",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "content": "Words",
+            "style": {
+              "fontSize": 28,
+              "color": "#0F172A",
+              "fill": "transparent"
+            }
+          }
+        ]
+      },
+      "read": {
+        "elements": [
+          {
+            "id": "t",
+            "type": "text",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "content": "Words",
+            "style": {
+              "fontSize": 28,
+              "color": "#0F172A"
+            }
+          }
+        ]
+      },
+      "note": "`transparent` is no fill"
     }
   ],
   "notRecoverable": {

@@ -20,6 +20,7 @@ from .archive import office_template
 from .exceptions import FontEmbeddingException, SchemaException
 from .reader.pptx_reader import read_bounded
 from .fonts.embedded_fonts import EmbeddedFonts
+from .limits import archive_limits, limits_from
 from .reader.pptx_reader import PptxReader
 from .schema.repairer import Repairer
 from .schema.schema import Schema
@@ -87,6 +88,7 @@ def _make_writer(options: dict[str, Any] | None) -> PptxWriter:
         temp_dir=opts.get("temp_dir"),
         allow_http_images=bool(opts.get("allow_http_images", False)),
         fonts=EmbeddedFonts.from_options(fonts) if isinstance(fonts, (dict, list)) and len(fonts) > 0 else None,
+        max_link_length=limits_from(opts)["maxLinkLength"],
     )
 
 
@@ -128,7 +130,9 @@ def to_bytes(deck: Any, options: dict[str, Any] | None = None) -> bytes:
     """The ``.pptx`` bytes for a deck. No temp file, no disk.
 
     Options: ``temp_dir`` (accepted for signature parity; unused, since the
-    archive is built in memory) and ``allow_http_images`` (default ``False``).
+    archive is built in memory), ``allow_http_images`` (default ``False``) and
+    ``limits``, of which ``maxLinkLength`` applies here: a longer ``href`` is
+    left out.
     """
     _assert_valid(deck)
     return _make_writer(options).to_bytes(deck)
@@ -145,18 +149,27 @@ def write(deck: Any, path: str | os.PathLike[str], options: dict[str, Any] | Non
     return _make_writer(options).write(deck, os.fspath(path))
 
 
-def read(data: bytes | bytearray | str | os.PathLike[str]) -> dict[str, Any]:
+def read(
+    data: bytes | bytearray | str | os.PathLike[str], options: dict[str, Any] | None = None
+) -> dict[str, Any]:
     """Read a ``.pptx`` back into the deck schema, from bytes OR a path.
 
     Every field this package writes and the file holds comes back. What another
     program put there comes back where the schema has a field for exactly that;
     anything else is left out, never raised.
+
+    ``limits`` changes what an untrusted file can make this do; the defaults are
+    safe, and :mod:`dark_slide.limits` lists them all::
+
+        dark_slide.read(path, {"limits": {"maxArchiveBytes": 200_000_000}})
     """
-    return PptxReader().read(data)
+    return PptxReader().read(data, options)
 
 
 def convert_template(
-    bytes_or_path: bytes | bytearray | str | os.PathLike[str], to: str | None = None
+    bytes_or_path: bytes | bytearray | str | os.PathLike[str],
+    to: str | None = None,
+    options: dict[str, Any] | None = None,
 ) -> bytes:
     """Turn a PowerPoint ``.potx`` template into its ``.pptx`` twin, or back.
     ``to`` is ``"document"``, ``"template"``, or None to flip. Mirrors PHP
@@ -169,16 +182,17 @@ def convert_template(
 
     Raises ``OfficeTemplateRefused`` and ``ArchiveRefused``.
     """
+    limits = limits_from(options)
     if isinstance(bytes_or_path, (bytes, bytearray)):
         data = bytes(bytes_or_path)
     else:
-        data = read_bounded(os.fspath(bytes_or_path))
-    return office_template.convert(data, to)
+        data = read_bounded(os.fspath(bytes_or_path), limits["maxArchiveBytes"])
+    return office_template.convert(data, to, archive_limits(limits))
 
 
-def from_bytes(data: bytes | bytearray) -> dict[str, Any]:
+def from_bytes(data: bytes | bytearray, options: dict[str, Any] | None = None) -> dict[str, Any]:
     """Alias for :func:`read` restricted to bytes. Mirrors the Node port."""
-    return PptxReader().from_bytes(bytes(data))
+    return PptxReader().from_bytes(bytes(data), options)
 
 
 def lint(deck: Any) -> list[dict[str, Any]]:

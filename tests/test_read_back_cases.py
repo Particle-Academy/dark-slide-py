@@ -18,7 +18,7 @@ from tests.read_back_package import CASES, CASES_FILE, read_back_bytes
 
 @pytest.mark.parametrize("case", CASES, ids=[c["name"] for c in CASES])
 def test_reads(case: dict[str, Any]) -> None:
-    deck = dark_slide.read(read_back_bytes(case))
+    deck = dark_slide.read(read_back_bytes(case), {"limits": case["limits"]} if "limits" in case else {})
     slide = deck["slides"][0]
     expect = case["expect"]
 
