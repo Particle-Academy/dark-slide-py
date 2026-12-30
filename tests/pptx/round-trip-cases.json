@@ -1,0 +1,1360 @@
+{
+  "about": "Each field of the deck, written and read back. `read` is what must come back; where that is not what was authored, `note` says why. `notRecoverable` lists the fields a file does not hold. Shared by the PHP, Node and Python engines; the copies must stay the same.",
+  "cases": [
+    {
+      "field": "transition.kind",
+      "slide": {
+        "transition": {
+          "kind": "fade"
+        },
+        "elements": []
+      },
+      "read": {
+        "slide": {
+          "transition": {
+            "kind": "fade"
+          }
+        }
+      }
+    },
+    {
+      "field": "transition.kind",
+      "slide": {
+        "transition": {
+          "kind": "zoom"
+        },
+        "elements": []
+      },
+      "read": {
+        "slide": {
+          "transition": {
+            "kind": "zoom"
+          }
+        }
+      }
+    },
+    {
+      "field": "transition.direction",
+      "slide": {
+        "transition": {
+          "kind": "slide",
+          "direction": "left"
+        },
+        "elements": []
+      },
+      "read": {
+        "slide": {
+          "transition": {
+            "kind": "slide",
+            "direction": "left"
+          }
+        }
+      }
+    },
+    {
+      "field": "transition.direction",
+      "slide": {
+        "transition": {
+          "kind": "slide",
+          "direction": "right"
+        },
+        "elements": []
+      },
+      "read": {
+        "slide": {
+          "transition": {
+            "kind": "slide",
+            "direction": "right"
+          }
+        }
+      }
+    },
+    {
+      "field": "transition.direction",
+      "slide": {
+        "transition": {
+          "kind": "slide",
+          "direction": "up"
+        },
+        "elements": []
+      },
+      "read": {
+        "slide": {
+          "transition": {
+            "kind": "slide",
+            "direction": "up"
+          }
+        }
+      }
+    },
+    {
+      "field": "transition.direction",
+      "slide": {
+        "transition": {
+          "kind": "slide",
+          "direction": "down"
+        },
+        "elements": []
+      },
+      "read": {
+        "slide": {
+          "transition": {
+            "kind": "slide",
+            "direction": "down"
+          }
+        }
+      }
+    },
+    {
+      "field": "transition.direction",
+      "slide": {
+        "transition": {
+          "kind": "slide"
+        },
+        "elements": []
+      },
+      "read": {
+        "slide": {
+          "transition": {
+            "kind": "slide",
+            "direction": "left"
+          }
+        }
+      },
+      "note": "left is what no direction means"
+    },
+    {
+      "field": "transition.duration",
+      "slide": {
+        "transition": {
+          "kind": "fade",
+          "duration": 100
+        },
+        "elements": []
+      },
+      "read": {
+        "slide": {
+          "transition": {
+            "kind": "fade",
+            "duration": 250
+          }
+        }
+      },
+      "note": "the file holds slow, medium or fast, not the time"
+    },
+    {
+      "field": "transition.duration",
+      "slide": {
+        "transition": {
+          "kind": "fade",
+          "duration": 250
+        },
+        "elements": []
+      },
+      "read": {
+        "slide": {
+          "transition": {
+            "kind": "fade",
+            "duration": 250
+          }
+        }
+      },
+      "note": "the file holds slow, medium or fast, not the time"
+    },
+    {
+      "field": "transition.duration",
+      "slide": {
+        "transition": {
+          "kind": "fade",
+          "duration": 251
+        },
+        "elements": []
+      },
+      "read": {
+        "slide": {
+          "transition": {
+            "kind": "fade"
+          }
+        }
+      },
+      "note": "the file holds slow, medium or fast, not the time"
+    },
+    {
+      "field": "transition.duration",
+      "slide": {
+        "transition": {
+          "kind": "fade",
+          "duration": 699
+        },
+        "elements": []
+      },
+      "read": {
+        "slide": {
+          "transition": {
+            "kind": "fade"
+          }
+        }
+      },
+      "note": "the file holds slow, medium or fast, not the time"
+    },
+    {
+      "field": "transition.duration",
+      "slide": {
+        "transition": {
+          "kind": "fade",
+          "duration": 700
+        },
+        "elements": []
+      },
+      "read": {
+        "slide": {
+          "transition": {
+            "kind": "fade",
+            "duration": 700
+          }
+        }
+      },
+      "note": "the file holds slow, medium or fast, not the time"
+    },
+    {
+      "field": "transition.duration",
+      "slide": {
+        "transition": {
+          "kind": "fade",
+          "duration": 3000
+        },
+        "elements": []
+      },
+      "read": {
+        "slide": {
+          "transition": {
+            "kind": "fade",
+            "duration": 700
+          }
+        }
+      },
+      "note": "the file holds slow, medium or fast, not the time"
+    },
+    {
+      "field": "transition.kind",
+      "slide": {
+        "transition": {
+          "kind": "none"
+        },
+        "elements": []
+      },
+      "read": {
+        "slide": {
+          "transition": null
+        }
+      }
+    },
+    {
+      "field": "theme.defaultTransition",
+      "slide": {
+        "elements": []
+      },
+      "theme": {
+        "defaultTransition": {
+          "kind": "zoom",
+          "duration": 700
+        }
+      },
+      "read": {
+        "slide": {
+          "transition": {
+            "kind": "zoom",
+            "duration": 700
+          }
+        },
+        "theme": {
+          "defaultTransition": null
+        }
+      },
+      "note": "it comes back stated on each slide"
+    },
+    {
+      "field": "animation.effect",
+      "slide": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fade"
+            }
+          }
+        ]
+      },
+      "read": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fade",
+              "trigger": "on-click",
+              "duration": 500
+            }
+          }
+        ]
+      }
+    },
+    {
+      "field": "animation.effect",
+      "slide": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fly-in"
+            }
+          }
+        ]
+      },
+      "read": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fly-in",
+              "trigger": "on-click",
+              "duration": 500,
+              "direction": "left"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "field": "animation.effect",
+      "slide": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "zoom"
+            }
+          }
+        ]
+      },
+      "read": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "zoom",
+              "trigger": "on-click",
+              "duration": 500
+            }
+          }
+        ]
+      }
+    },
+    {
+      "field": "animation.effect",
+      "slide": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "wipe"
+            }
+          }
+        ]
+      },
+      "read": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "wipe",
+              "trigger": "on-click",
+              "duration": 500,
+              "direction": "left"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "field": "animation.direction",
+      "slide": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fly-in",
+              "direction": "left"
+            }
+          }
+        ]
+      },
+      "read": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fly-in",
+              "trigger": "on-click",
+              "duration": 500,
+              "direction": "left"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "field": "animation.direction",
+      "slide": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fly-in",
+              "direction": "right"
+            }
+          }
+        ]
+      },
+      "read": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fly-in",
+              "trigger": "on-click",
+              "duration": 500,
+              "direction": "right"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "field": "animation.direction",
+      "slide": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fly-in",
+              "direction": "up"
+            }
+          }
+        ]
+      },
+      "read": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fly-in",
+              "trigger": "on-click",
+              "duration": 500,
+              "direction": "up"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "field": "animation.direction",
+      "slide": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fly-in",
+              "direction": "down"
+            }
+          }
+        ]
+      },
+      "read": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fly-in",
+              "trigger": "on-click",
+              "duration": 500,
+              "direction": "down"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "field": "animation.direction",
+      "slide": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "wipe",
+              "direction": "left"
+            }
+          }
+        ]
+      },
+      "read": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "wipe",
+              "trigger": "on-click",
+              "duration": 500,
+              "direction": "left"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "field": "animation.direction",
+      "slide": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "wipe",
+              "direction": "right"
+            }
+          }
+        ]
+      },
+      "read": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "wipe",
+              "trigger": "on-click",
+              "duration": 500,
+              "direction": "right"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "field": "animation.direction",
+      "slide": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "wipe",
+              "direction": "up"
+            }
+          }
+        ]
+      },
+      "read": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "wipe",
+              "trigger": "on-click",
+              "duration": 500,
+              "direction": "up"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "field": "animation.direction",
+      "slide": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "wipe",
+              "direction": "down"
+            }
+          }
+        ]
+      },
+      "read": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "wipe",
+              "trigger": "on-click",
+              "duration": 500,
+              "direction": "down"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "field": "animation.duration",
+      "slide": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fade",
+              "duration": 1234
+            }
+          }
+        ]
+      },
+      "read": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fade",
+              "trigger": "on-click",
+              "duration": 1234
+            }
+          }
+        ]
+      }
+    },
+    {
+      "field": "animation.delay",
+      "slide": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "zoom",
+              "delay": 321,
+              "duration": 700
+            }
+          }
+        ]
+      },
+      "read": {
+        "elements": [
+          {
+            "id": "s",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "zoom",
+              "trigger": "on-click",
+              "duration": 700,
+              "delay": 321
+            }
+          }
+        ]
+      }
+    },
+    {
+      "field": "animation.trigger",
+      "slide": {
+        "elements": [
+          {
+            "id": "s0",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fade",
+              "trigger": "on-click",
+              "duration": 500
+            }
+          },
+          {
+            "id": "s1",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fade",
+              "trigger": "with-prev",
+              "duration": 500,
+              "delay": 100
+            }
+          },
+          {
+            "id": "s2",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fade",
+              "trigger": "after-prev",
+              "duration": 500,
+              "delay": 40
+            }
+          },
+          {
+            "id": "s3",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fade",
+              "trigger": "on-click",
+              "duration": 500,
+              "delay": 60
+            }
+          },
+          {
+            "id": "s4",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fade",
+              "trigger": "after-prev",
+              "duration": 500
+            }
+          }
+        ]
+      },
+      "read": {
+        "elements": [
+          {
+            "animation": {
+              "effect": "fade",
+              "trigger": "on-click",
+              "duration": 500
+            }
+          },
+          {
+            "animation": {
+              "effect": "fade",
+              "trigger": "with-prev",
+              "duration": 500,
+              "delay": 100
+            }
+          },
+          {
+            "animation": {
+              "effect": "fade",
+              "trigger": "after-prev",
+              "duration": 500,
+              "delay": 40
+            }
+          },
+          {
+            "animation": {
+              "effect": "fade",
+              "trigger": "on-click",
+              "duration": 500,
+              "delay": 60
+            }
+          },
+          {
+            "animation": {
+              "effect": "fade",
+              "trigger": "after-prev",
+              "duration": 500
+            }
+          }
+        ]
+      }
+    },
+    {
+      "field": "animation.trigger",
+      "slide": {
+        "elements": [
+          {
+            "id": "s0",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fade",
+              "trigger": "after-prev",
+              "duration": 500
+            }
+          }
+        ]
+      },
+      "read": {
+        "elements": [
+          {
+            "animation": {
+              "effect": "fade",
+              "trigger": "on-click",
+              "duration": 500
+            }
+          }
+        ]
+      },
+      "note": "the first build always waits for a click, so its own trigger is not in the file"
+    },
+    {
+      "field": "animation.trigger",
+      "slide": {
+        "elements": [
+          {
+            "id": "s0",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fade",
+              "trigger": "on-click",
+              "duration": 500
+            }
+          },
+          {
+            "id": "s1",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fade",
+              "trigger": "with-prev",
+              "duration": 500,
+              "delay": 600
+            }
+          }
+        ]
+      },
+      "read": {
+        "elements": [
+          {
+            "animation": {
+              "effect": "fade",
+              "trigger": "on-click",
+              "duration": 500
+            }
+          },
+          {
+            "animation": {
+              "effect": "fade",
+              "trigger": "after-prev",
+              "duration": 500,
+              "delay": 100
+            }
+          }
+        ]
+      },
+      "note": "600 ms after a 500 ms lead starts and 100 ms after it ends are the same moment"
+    },
+    {
+      "field": "animation.order",
+      "slide": {
+        "elements": [
+          {
+            "id": "s0",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fade",
+              "trigger": "on-click",
+              "duration": 500,
+              "order": 7
+            }
+          },
+          {
+            "id": "s1",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fade",
+              "trigger": "on-click",
+              "duration": 500,
+              "order": 2
+            }
+          },
+          {
+            "id": "s2",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fade",
+              "trigger": "on-click",
+              "duration": 500,
+              "order": 5
+            }
+          }
+        ]
+      },
+      "read": {
+        "elements": [
+          {
+            "animation": {
+              "effect": "fade",
+              "trigger": "on-click",
+              "duration": 500,
+              "order": 3
+            }
+          },
+          {
+            "animation": {
+              "effect": "fade",
+              "trigger": "on-click",
+              "duration": 500,
+              "order": 1
+            }
+          },
+          {
+            "animation": {
+              "effect": "fade",
+              "trigger": "on-click",
+              "duration": 500,
+              "order": 2
+            }
+          }
+        ]
+      },
+      "note": "the order comes back, not the numbers it was given in"
+    },
+    {
+      "field": "animation.order",
+      "slide": {
+        "elements": [
+          {
+            "id": "s0",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fade",
+              "trigger": "on-click",
+              "duration": 500,
+              "order": 4
+            }
+          },
+          {
+            "id": "s1",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fade",
+              "trigger": "on-click",
+              "duration": 500,
+              "order": 9
+            }
+          }
+        ]
+      },
+      "read": {
+        "elements": [
+          {
+            "animation": {
+              "effect": "fade",
+              "trigger": "on-click",
+              "duration": 500
+            }
+          },
+          {
+            "animation": {
+              "effect": "fade",
+              "trigger": "on-click",
+              "duration": 500
+            }
+          }
+        ]
+      },
+      "note": "already the drawing order, so there is nothing to state"
+    },
+    {
+      "field": "animation.byParagraph",
+      "slide": {
+        "elements": [
+          {
+            "id": "s0",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fade",
+              "trigger": "on-click",
+              "duration": 500
+            }
+          },
+          {
+            "id": "t",
+            "type": "text",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "content": "one\ntwo\n\nfour",
+            "animation": {
+              "effect": "wipe",
+              "trigger": "with-prev",
+              "duration": 500,
+              "direction": "up",
+              "delay": 30,
+              "byParagraph": true
+            }
+          },
+          {
+            "id": "s2",
+            "type": "shape",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "shape": "rect",
+            "fill": "#FF0000",
+            "stroke": "transparent",
+            "animation": {
+              "effect": "fade",
+              "trigger": "with-prev",
+              "duration": 500
+            }
+          }
+        ]
+      },
+      "read": {
+        "elements": [
+          {
+            "animation": {
+              "effect": "fade",
+              "trigger": "on-click",
+              "duration": 500
+            }
+          },
+          {
+            "animation": {
+              "effect": "wipe",
+              "trigger": "with-prev",
+              "duration": 500,
+              "direction": "up",
+              "delay": 30,
+              "byParagraph": true
+            }
+          },
+          {}
+        ]
+      }
+    },
+    {
+      "field": "animation.byParagraph",
+      "slide": {
+        "elements": [
+          {
+            "id": "t",
+            "type": "text",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "content": "only one",
+            "animation": {
+              "effect": "fade",
+              "trigger": "on-click",
+              "duration": 500,
+              "byParagraph": true
+            }
+          }
+        ]
+      },
+      "read": {
+        "elements": [
+          {
+            "animation": {
+              "effect": "fade",
+              "trigger": "on-click",
+              "duration": 500,
+              "byParagraph": true
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "notRecoverable": {}
+}

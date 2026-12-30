@@ -41,7 +41,7 @@ PHP_READ_SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "php_read.ph
 #: pin WRITER behaviour (rounding ties, chart modes, rel-id collisions) are not
 #: reader material and are excluded by name rather than by a filter, so adding
 #: one is a decision rather than an accident.
-READABLE = ["minimal", "titleText", "richSlide", "multiNotes", "imageFits", "escapingAndLoose"]
+READABLE = ["minimal", "titleText", "richSlide", "multiNotes", "imageFits", "escapingAndLoose", "roundTripCases"]
 
 _EMPTY = "∅empty"
 

@@ -11,6 +11,12 @@ number cannot make a promise the 0.x range does not allow it to keep.
 
 ## [Unreleased]
 
+### Added
+
+- **`read()` returns a slide's transition and its elements' entrance animations.** `slide.transition` and `element.animation` used to be lost, so writing a read deck again removed every one. PowerPoint's own files read too, where the effect is one the deck has: fade, push and circle transitions; fade, fly-in, wipe and zoom entrances. Any other effect is left out, not replaced by a similar one. Nothing to do.
+  - A transition's `duration` is exact when PowerPoint wrote it. In a file this package wrote only the speed is there, so it comes back as 700 (slow), 250 (fast) or not at all.
+  - A deck-wide `theme.defaultTransition` comes back as the same transition on each slide.
+
 ### Changed
 
 - Tests: the fancy-conformance pin moved from 0.71.0 to 0.72.0 (dev-only). No runtime change; nothing to do.
@@ -31,6 +37,7 @@ number cannot make a promise the 0.x range does not allow it to keep.
 - CI: re-pin org third-party allowlist to 2614224
 - Conformance fixtures 0.62.0: the `shared/strings`, `shared/decimal` and `dark-slide/table-cell-model` rows are now pinned at fancy-conformance 0.62.0 (was 0.49.0), in the CI checkout ref and `PINNED_SUITE_VERSION`. Test-only; no runtime change, nothing to do.
 - **BREAKING: `fit` on a picture read from a file now says how the picture really sits in its box.** It was always `contain`. A stretched picture now reads as `fill`, one cropped to fill its box as `cover`, one cropped any other way as `fill` with a `crop`, and one in a box with its own proportions still as `contain`. What to do: if you draw `fit` as given, nothing. If you relied on every picture being `contain`, set it yourself after reading, and drop `crop`.
+- **The id of a read deck changes once if the file has anything this version newly reads.** The id is made from what `read()` returns, and it now returns more. If you compare stored reads, read the stored files again rather than comparing across versions.
 
 ### Fixed
 

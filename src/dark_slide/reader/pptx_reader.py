@@ -60,19 +60,26 @@ import os
 import math
 import re
 import struct
-import xml.etree.ElementTree as ElementTree
 import zlib
 from html import unescape
 from typing import Any
 
 from ..archive import office_template
-from ..archive.part_xml import is_refused, parse_xml_or_none
+from ..archive.part_xml import is_refused
 from ..archive.source_archive import DEFAULTS as SOURCE_ARCHIVE_DEFAULTS, SourceArchive
 from ..exceptions import ArchiveRefused
 from ..helpers import emu as Emu
 from ..helpers.image_fit import cover_rect, image_size, same_shape
 from ..util import php_float
 from .group_placement import place_in_groups
+from .nodes import Node as _Node
+from .nodes import at as _at
+from .nodes import deep_text as _deep_text
+from .nodes import descendant as _descendant
+from .nodes import descendants as _descendants
+from .nodes import el as _el
+from .nodes import parse_xml as _parse_xml
+from .slide_motion import read_animations, read_transition
 
 __all__ = ["PptxReader"]
 
@@ -173,98 +180,6 @@ def _canonicalize(value: Any, feed: Any) -> None:
     feed(b"?")
 
 
-class _Node:
-    """A namespace-stripped XML element.
-
-    ``tails`` holds each child's trailing text, which ElementTree hangs off the
-    CHILD but which belongs to this node's content — the difference matters
-    only for :func:`_deep_text`, and only for mixed content.
-    """
-
-    __slots__ = ("name", "attrs", "text", "children", "tails")
-
-    def __init__(self, name: str, attrs: dict[str, str], text: str) -> None:
-        self.name = name
-        self.attrs = attrs
-        self.text = text
-        self.children: list[_Node] = []
-        self.tails: list[str] = []
-
-
-def _local(name: str) -> str:
-    return name.rsplit("}", 1)[-1]
-
-
-def _parse_xml(xml: bytes) -> _Node | None:
-    """Parse to a namespace-stripped tree, or ``None`` if it will not parse or is refused."""
-    root = parse_xml_or_none(xml)
-    return None if root is None else _convert(root)
-
-
-def _convert(element: ElementTree.Element) -> _Node:
-    node = _Node(
-        _local(element.tag),
-        {_local(k): v for k, v in element.attrib.items()},
-        element.text or "",
-    )
-    for child in element:
-        node.children.append(_convert(child))
-        node.tails.append(child.tail or "")
-    return node
-
-
-def _el(node: _Node | None, name: str) -> _Node | None:
-    """The first DIRECT child with this local name."""
-    if node is None:
-        return None
-    for child in node.children:
-        if child.name == name:
-            return child
-    return None
-
-
-def _at(node: _Node | None, name: str) -> str | None:
-    """An attribute by local name."""
-    if node is None:
-        return None
-    return node.attrs.get(name)
-
-
-def _descendant(node: _Node | None, name: str) -> _Node | None:
-    """The first descendant (self excluded) with this local name, depth-first."""
-    if node is None:
-        return None
-    for child in node.children:
-        if child.name == name:
-            return child
-        found = _descendant(child, name)
-        if found is not None:
-            return found
-    return None
-
-
-def _descendants(node: _Node | None, name: str) -> list[_Node]:
-    """Every descendant (self excluded) with this local name, in document order."""
-    out: list[_Node] = []
-    if node is None:
-        return out
-    for child in node.children:
-        if child.name == name:
-            out.append(child)
-        out.extend(_descendants(child, name))
-    return out
-
-
-def _deep_text(node: _Node) -> str:
-    """The node's text plus every descendant's, concatenated."""
-    parts = [node.text]
-    for i, child in enumerate(node.children):
-        parts.append(_deep_text(child))
-        if i < len(node.tails):
-            parts.append(node.tails[i])
-    return "".join(parts)
-
-
 def _to_int(value: str | None) -> int:
     """PHP's ``(int)`` cast of an attribute string: junk becomes 0."""
     if value is None:
@@ -302,8 +217,26 @@ def read_bounded(path: str) -> bytes:
     return data
 
 
+#: Holds an element's id in the file until its slide has been read; never returned.
+_SHAPE_ID = "#shape"
+
 #: Groups inside groups past this depth are passed over.
 _MAX_GROUP_DEPTH = 32
+
+
+def _with_animations(elements: list[dict[str, Any]], slide: _Node) -> list[dict[str, Any]]:
+    """The elements with their entrance animations, and without the shape ids
+    the timing tree names them by."""
+    shapes = [
+        {
+            "spid": element.pop(_SHAPE_ID),
+            "paragraphs": element["content"].count("\n") + 1 if element["type"] == "text" else None,
+        }
+        for element in elements
+    ]
+    for i, animation in read_animations(slide, shapes).items():
+        elements[i]["animation"] = animation
+    return elements
 
 
 def _angle(xfrm: _Node | None) -> int:
@@ -667,7 +600,10 @@ class PptxReader:
         self._groups = []
         tree = _el(_el(root, "cSld"), "spTree")
         if tree is not None:
-            slide["elements"] = self._read_tree(tree)
+            slide["elements"] = _with_animations(self._read_tree(tree), root)
+        transition = read_transition(root)
+        if transition is not None:
+            slide["transition"] = transition
 
         return slide
 
@@ -709,6 +645,7 @@ class PptxReader:
                 elif node.name == "graphicFrame":
                     element = self._parse_graphic_frame(node)
                 if element is not None:
+                    element[_SHAPE_ID] = _at(_descendant(node, "cNvPr"), "id") or ""
                     elements.append(element)
         return elements
 

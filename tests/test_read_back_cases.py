@@ -35,7 +35,13 @@ def test_reads(case: dict[str, Any]) -> None:
 
     # Whatever came out is a deck we accept, and writing it settles it.
     assert dark_slide.validate(deck) == []
-    assert dark_slide.read(dark_slide.to_bytes(deck)) == deck
+    # (`settles: false`: the file says something our files cannot hold.)
+    again = dark_slide.read(dark_slide.to_bytes(deck))
+    if expect.get("settles", True):
+        assert again == deck
+    else:
+        assert again != deck
+        assert dark_slide.read(dark_slide.to_bytes(again)) == again
 
 
 def test_runs_the_same_cases_as_the_php_engine() -> None:

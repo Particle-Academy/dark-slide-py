@@ -884,6 +884,26 @@ def _reference_deck() -> dict[str, Any] | None:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+
+def _round_trip_deck() -> dict[str, Any]:
+    """Every slide of the shared round-trip cases in one deck, so the engines are
+    compared on each field the deck has."""
+    import json
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parent / "pptx" / "round-trip-cases.json"
+    cases = json.loads(path.read_text(encoding="utf-8"))["cases"]
+    return {
+        "id": "all-round-trips",
+        "title": "All round trips",
+        "metadata": {"author": "Parity"},
+        "theme": {"name": "default"},
+        "slides": [{"id": f"s{i}", **case["slide"]} for i, case in enumerate(cases)],
+    }
+
+
+DECKS["roundTripCases"] = _round_trip_deck()
+
 _REFERENCE = _reference_deck()
 if _REFERENCE is not None:
     DECKS["richConstructsReference"] = _REFERENCE
