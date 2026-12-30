@@ -248,9 +248,10 @@ def _line(runs: list[_Run], prefix: str, all_bold: bool, all_italic: bool) -> tu
         for run in runs
     ]
     # A marker cannot stand beside a space, so the spaces at either end of a
-    # slanted stretch are left outside it. They look the same there.
-    pieces = _outside(_joined(pieces), False)
-    pieces = _joined(_outside(pieces, True))
+    # slanted or bold stretch are left outside it. They look the same there.
+    for key in ("i", "b"):
+        pieces = _outside(_joined(pieces), key, False)
+        pieces = _joined(_outside(pieces, key, True))
     # The space after `# ` belongs to the marker, however much there is.
     if prefix.startswith("#"):
         pieces[0]["text"] = pieces[0]["text"].lstrip(" \t")
@@ -270,20 +271,23 @@ def _line(runs: list[_Run], prefix: str, all_bold: bool, all_italic: bool) -> tu
     return prefix + line, prefix != "" or any(r["b"] or r["i"] or r["code"] for r in pieces)
 
 
-def _outside(runs: list[_Run], end: bool) -> list[_Run]:
-    """The runs with the spaces that start each slanted stretch (or end it) made upright."""
+def _outside(runs: list[_Run], key: str, end: bool) -> list[_Run]:
+    """The runs with the spaces that start each stretch of ``key``, ``b`` or ``i``
+    (or end it), taken out of it."""
     out: list[_Run] = []
     within = False
     for given in reversed(runs) if end else runs:
         run = dict(given)
-        if run["i"] and not within and not run["code"]:
-            core = run["text"].rstrip(" ") if end else run["text"].lstrip(" ")
-            if core != run["text"]:
-                out.append({"text": " " * (len(run["text"]) - len(core)), "b": run["b"], "i": False, "code": False})
+        if run[key] and not within and not run["code"]:
+            text = run["text"]
+            core = text.rstrip(" \t") if end else text.lstrip(" \t")
+            if core != text:
+                spaces = text[len(core):] if end else text[: len(text) - len(core)]
+                out.append({**run, "text": spaces, key: False})
                 run["text"] = core
             if core == "":
                 continue
-        within = run["i"]
+        within = run[key]
         out.append(run)
     return out[::-1] if end else out
 

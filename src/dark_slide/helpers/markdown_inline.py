@@ -5,6 +5,14 @@ straight onto drawingML ``<a:r>`` elements. Block structure — headings,
 bullets — is the caller's job; :func:`heading_prefix` and
 :func:`bullet_prefix` are the two block markers it needs.
 
+A marker that does not start or end a span is literal text, so ``2 * 3`` keeps its
+star. Which ones do is CommonMark's rule: a span starts at a marker with something
+other than a space after it, ends at the same marker with something other than a
+space before it, and ``_`` does neither inside a word. Two things differ, both to
+do with what decks hold: ``*`` does not start a span right after a letter or a
+digit (``2*3*4`` is a product), and a bold span may end after a space
+(``**Label: **value``).
+
 Backslash escapes follow CommonMark: a backslash before any ASCII punctuation
 character makes that character literal and is removed; a backslash before
 anything else is a literal backslash. Inside a code span a backslash is always
@@ -45,6 +53,10 @@ def _is_word_char(ch: str) -> bool:
     return _WORD_CHAR.match(ch) is not None
 
 
+def _is_space(ch: str) -> bool:
+    return ch == " " or ch == "\t"
+
+
 def _is_ascii_punctuation(ch: str) -> bool:
     """CommonMark's ASCII punctuation set: codepoints 33-47, 58-64, 91-96 and
     123-126. A non-ASCII codepoint is never in range, so a backslash before one
@@ -60,26 +72,15 @@ def tokenize(text: str) -> list[InlineRun]:
     literal text, and an empty paragraph yields one empty run so the caller
     still emits an ``<a:p>``.
     """
-    runs: list[InlineRun] = []
-    i = 0
+    # Words, code spans and markers, in order, as [text, code, turn]. A marker
+    # counts for nothing (turn 0) until its partner is found.
+    pieces: list[tuple[str, bool, int]] = []
+    waiting: dict[str, list[int]] = {"**": [], "__": [], "*": [], "_": []}
     length = len(text)
-    buf = ""
-    bold = False
-    italic = False
-    # `code` is loop state in PHP but is never assigned: a code span pushes
-    # its own run and continues, so the flag is always False when `flush`
-    # reads it. Kept for shape-fidelity with the reference.
-    code = False
-
-    def flush() -> None:
-        nonlocal buf
-        if buf != "":
-            runs.append({"text": buf, "b": bold, "i": italic, "code": code})
-            buf = ""
-
+    buf: list[str] = []
+    i = 0
     while i < length:
         c = text[i]
-        next2 = text[i : i + 2]
 
         # CommonMark backslash escape: before ASCII punctuation the backslash
         # is dropped and the character is literal, so it can never open or
@@ -87,52 +88,75 @@ def tokenize(text: str) -> list[InlineRun]:
         # and falls through below. Code spans are sliced raw, so nothing is an
         # escape inside one.
         if c == "\\" and i + 1 < length and _is_ascii_punctuation(text[i + 1]):
-            buf += text[i + 1]
+            buf.append(text[i + 1])
             i += 2
             continue
 
-        # Code spans win outright — they swallow every marker literally.
-        if c == "`" and not code:
-            flush()
+        # Code spans win outright: they swallow every marker literally.
+        if c == "`":
             end = text.find("`", i + 1)
             if end == -1:
-                buf += text[i:]
-                i = length
-                continue
-            runs.append({"text": text[i + 1 : end], "b": bold, "i": italic, "code": True})
+                # Unmatched, so the rest is plain: a run of its own.
+                pieces.append(("".join(buf), False, 0))
+                pieces.append(("", False, 0))
+                buf = [text[i:]]
+                break
+            pieces.append(("".join(buf), False, 0))
+            pieces.append((text[i + 1 : end], True, 0))
+            buf = []
             i = end + 1
             continue
 
-        # Bold via ** or __ — a toggle, not a matched pair.
-        if next2 in ("**", "__"):
-            flush()
-            bold = not bold
-            i += 2
+        if c != "*" and c != "_":
+            buf.append(c)
+            i += 1
             continue
 
-        # Italic via * or _. The word-boundary guard is what keeps
-        # `snake_case_names` out of the italic path.
-        if (c == "*" or c == "_") and not code:
-            prev = text[i - 1] if i > 0 else " "
-            # Closing: after anything but a space. It used to need a letter or a
-            # digit, so `*really!*` and the end of `***both***` left their marker
-            # in the text and the slant ran on to the line's end.
-            if not italic or prev != " ":
-                if not italic:
-                    if not _is_word_char(prev) or prev == " ":
-                        flush()
-                        italic = True
-                        i += 1
-                        continue
-                else:
-                    flush()
-                    italic = False
-                    i += 1
-                    continue
+        marker = c + c if text[i + 1 : i + 2] == c else c
+        prev = text[i - 1] if i > 0 else " "
+        i += len(marker)
+        following = text[i] if i < length else " "
+        if buf:
+            pieces.append(("".join(buf), False, 0))
+            buf = []
+        at = len(pieces)
+        starts = waiting[marker]
+        turn = 0
+        if (
+            starts and starts[-1] < at - 1
+            and (marker != c or not _is_space(prev))
+            and (c != "_" or not _is_word_char(following))
+        ):
+            pieces[starts.pop()] = (marker, False, 1)
+            turn = -1
+        elif not _is_space(following) and (marker == "**" or not _is_word_char(prev)):
+            starts.append(at)
+        pieces.append((marker, False, turn))
+    pieces.append(("".join(buf), False, 0))
 
-        buf += c
-        i += 1
+    runs: list[InlineRun] = []
+    bold = 0
+    italic = 0
+    buf = []
 
+    def flush() -> None:
+        plain = "".join(buf)
+        buf.clear()
+        if plain != "":
+            runs.append({"text": plain, "b": bold > 0, "i": italic > 0, "code": False})
+
+    for piece, code, turn in pieces:
+        # (An empty piece ends the run before it.)
+        if not code and turn == 0 and piece != "":
+            buf.append(piece)
+            continue
+        flush()
+        if code:
+            runs.append({"text": piece, "b": bold > 0, "i": italic > 0, "code": True})
+        elif len(piece) == 2:
+            bold += turn
+        else:
+            italic += turn
     flush()
 
     if not runs:

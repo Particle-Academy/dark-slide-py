@@ -1860,7 +1860,7 @@
         "has": [
           {
             "type": "text",
-            "content": "so *very* slanted *and** bold* **x"
+            "content": "so *very* slanted *and **bold*** x"
           }
         ]
       }

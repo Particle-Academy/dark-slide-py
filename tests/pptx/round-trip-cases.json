@@ -4582,7 +4582,7 @@
             "y": 0.1,
             "w": 0.4,
             "h": 0.4,
-            "content": "**a** 2 \\* 3 \\* 4",
+            "content": "**a** 2 * 3 * 4",
             "format": "markdown"
           }
         ]
@@ -4596,7 +4596,7 @@
             "y": 0.1,
             "w": 0.4,
             "h": 0.4,
-            "content": "**a** 2 \\* 3 \\* 4",
+            "content": "**a** 2 * 3 * 4",
             "format": "markdown",
             "style": {
               "fontSize": 28,
