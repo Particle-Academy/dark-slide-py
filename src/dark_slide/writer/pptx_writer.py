@@ -1728,7 +1728,10 @@ class PptxWriter:
         if cell["text"] == "":
             return f'<a:endParaRPr lang="en-US" sz="{sz}"/>'
 
-        return f'<a:r>{r_pr}<a:t>{Xml.text(php_string(cell["text"]))}</a:t></a:r>'
+        lines = _newlines(php_string(cell["text"])).split("\n")
+        return f"<a:br>{r_pr}</a:br>".join(
+            f"<a:r>{r_pr}<a:t>{Xml.text(line)}</a:t></a:r>" if line != "" else "" for line in lines
+        )
 
     # ── Charts ────────────────────────────────────────────────────────────
 

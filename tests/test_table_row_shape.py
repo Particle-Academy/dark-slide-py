@@ -20,6 +20,7 @@ same input, and no conformance case covered it. Reported as fancy-slides#14.
 from __future__ import annotations
 
 import io
+import re
 import zipfile
 from typing import Any
 
@@ -186,3 +187,15 @@ def test_does_not_flag_a_partial_positional_or_styled_row() -> None:
         )
         == []
     )
+
+
+def test_a_line_break_in_a_cell_is_written_as_a_break() -> None:
+    xml = _slide_xml([{"plan": "one\r\ntwo\n\nfour", "price": "\n"}])
+    bare = re.sub(r"<a:rPr\b.*?</a:rPr>", "", xml, flags=re.S)
+
+    assert (
+        "<a:r><a:t>one</a:t></a:r><a:br></a:br><a:r><a:t>two</a:t></a:r><a:br></a:br><a:br></a:br>"
+        "<a:r><a:t>four</a:t></a:r></a:p>"
+    ) in bare
+    # A break looks like the words around it, or an empty line has its own height.
+    assert len(re.findall(r'<a:br><a:rPr[^>]* sz="\d+"', xml)) == 4
