@@ -755,7 +755,7 @@ class PptxWriter:
 
     def _build_transition(self, transition: Any, fallback: Any) -> str:
         spec = transition if is_plain_object(transition) else None
-        if spec is None or spec.get("kind") is None or spec.get("kind") == "none":
+        if spec is None or spec.get("kind") is None:
             spec = fallback if is_plain_object(fallback) else None
         if spec is None:
             return ""
@@ -2324,7 +2324,7 @@ class PptxWriter:
         check-mark list is. The default stays the round bullet the writer has
         always emitted.
         """
-        if bullet is None or bullet == "":
+        if bullet is None or bullet == "" or bullet is True:
             return '<a:buFont typeface="Arial"/><a:buChar char="•"/>'
         if bullet == "none" or bullet is False:
             return "<a:buNone/>"

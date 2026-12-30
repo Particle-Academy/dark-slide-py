@@ -99,6 +99,9 @@ number cannot make a promise the 0.x range does not allow it to keep.
 - **Speaker notes keep their lines.** A paragraph whose words were styled in parts came back broken into several lines, empty lines were lost, and the page number, header, footer and date of the notes page were mixed in. Nothing to do.
 - **A line break in a table cell is a line break.** Reading a cell with several paragraphs joined their words, and writing one with a line break did not start a new line. Nothing to do.
 - Slides and notes that a file names by their full path in it are found. Nothing to do.
+- **A slide with `transition: {"kind": "none"}` has no transition, whatever `theme.defaultTransition` is.** The theme's transition was written instead. fancy-slides already showed none. If you relied on it, leave `transition` out of the slide.
+- `bullet: true` is the round bullet. It was written as the characters `1` or `true`. Nothing to do.
+- Fly-ins in files saved by LibreOffice are read. Nothing to do.
 
 ## [0.15.3] - 2026-11-10
 

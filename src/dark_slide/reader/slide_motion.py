@@ -349,7 +349,8 @@ def _from_to(anim: Node) -> tuple[str, str] | None:
     for tav in _children(el(anim, "tavLst")):
         val = el(tav, "val")
         stated = el(val, "strVal")
-        values[at(tav, "tm") or ""] = at(stated if stated is not None else el(val, "fltVal"), "val") or ""
+        # LibreOffice leaves out the time of the start.
+        values[at(tav, "tm") or "0"] = at(stated if stated is not None else el(val, "fltVal"), "val") or ""
     return (values["0"], values["100000"]) if set(values) == {"0", "100000"} else None
 
 

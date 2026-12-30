@@ -94,11 +94,11 @@ def test_a_slide_without_a_transition_falls_back_to_the_deck_default() -> None:
     assert "<p:fade/>" in part(deck, "ppt/slides/slide1.xml")
 
 
-def test_kind_none_falls_through_to_the_deck_default() -> None:
+def test_kind_none_is_none_whatever_the_deck_default_is() -> None:
     deck = base_deck()
     deck["theme"]["defaultTransition"] = {"kind": "fade", "duration": 300}
     deck["slides"][0]["transition"] = {"kind": "none"}
-    assert "<p:fade/>" in part(deck, "ppt/slides/slide1.xml")
+    assert "<p:transition" not in part(deck, "ppt/slides/slide1.xml")
 
 
 # ── B) Image fit / crop ───────────────────────────────────────────────────

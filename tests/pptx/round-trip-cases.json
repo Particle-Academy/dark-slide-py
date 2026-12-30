@@ -252,6 +252,30 @@
     {
       "field": "theme.defaultTransition",
       "slide": {
+        "transition": {
+          "kind": "none"
+        },
+        "elements": []
+      },
+      "theme": {
+        "defaultTransition": {
+          "kind": "zoom",
+          "duration": 700
+        }
+      },
+      "read": {
+        "slide": {
+          "transition": null
+        },
+        "theme": {
+          "defaultTransition": null
+        }
+      },
+      "note": "a slide that says none has none"
+    },
+    {
+      "field": "theme.defaultTransition",
+      "slide": {
         "elements": []
       },
       "theme": {
@@ -6624,6 +6648,39 @@
           }
         ]
       }
+    },
+    {
+      "field": "style.bullet",
+      "slide": {
+        "elements": [
+          {
+            "id": "t",
+            "type": "text",
+            "x": 0.1,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.4,
+            "content": "- one",
+            "style": {
+              "bullet": true
+            },
+            "format": "markdown"
+          }
+        ]
+      },
+      "read": {
+        "elements": [
+          {
+            "content": "- one",
+            "format": "markdown",
+            "style": {
+              "fontSize": 28,
+              "color": "#0F172A"
+            }
+          }
+        ]
+      },
+      "note": "the round one, which is what no bullet means"
     },
     {
       "field": "style.bullet",
