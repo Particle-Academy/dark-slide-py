@@ -11,6 +11,8 @@ number cannot make a promise the 0.x range does not allow it to keep.
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-30
+
 ### Added
 
 - **`read()` returns a slide's transition and its elements' entrance animations.** `slide.transition` and `element.animation` used to be lost, so writing a read deck again removed every one. PowerPoint's own files read too, where the effect is one the deck has: fade, push and circle transitions; fade, fly-in, wipe and zoom entrances. Any other effect is left out, not replaced by a similar one. Nothing to do.
@@ -28,31 +30,10 @@ number cannot make a promise the 0.x range does not allow it to keep.
 
 ### Changed
 
-- Tests: the fancy-conformance pin moved from 0.71.0 to 0.72.0 (dev-only). No runtime change; nothing to do.
-- Tests: the fancy-conformance pin moved from 0.70.0 to 0.71.0 (dev-only). No runtime change; nothing to do.
-- Tests: the fancy-conformance pin moved from 0.64.0 to 0.70.0 (dev-only). No runtime change; nothing to do.
-- CI: the fancy-conformance pin moved v0.62.0 to v0.64.0 (CI checkout ref and `PINNED_SUITE_VERSION`). CI-only; no runtime change, nothing to do.
-
-- **CI: the lab-certificate gate verifies against the lab's rotated key list.**
-  The lab's first signing key is retired: certificates it already issued still
-  verify, and nothing new it signs ever can. Consumers do nothing.
-
-- **Releases need a lab-run certificate.** `publish.yml` gains a read-only
-  `lab-certificate` job that every publishing job needs: a tag is published only
-  when the fancy-labs lab has certified that exact version and commit. Consumers
-  do nothing; this changes how releases are cut, not what the package does.
-- Rebranded the display name to Fancy Dev Kit (README and package description). Package names, the npm scope, URLs and the `fancy-ui` MCP id are unchanged.
-- **Docs:** `AGENTS.md` is now the guide to using this package (install, its entries on the Fancy MCP catalog server, API essentials, traps). The contributor notes it held moved to `CONTRIBUTING.md`, and `CLAUDE.md` is now a symlink to it. The README points to the MCP server and to `AGENTS.md`. No code changed; nothing to do.
-- CI: re-pin org third-party allowlist to 2614224
-- Conformance fixtures 0.62.0: the `shared/strings`, `shared/decimal` and `dark-slide/table-cell-model` rows are now pinned at fancy-conformance 0.62.0 (was 0.49.0), in the CI checkout ref and `PINNED_SUITE_VERSION`. Test-only; no runtime change, nothing to do.
 - **BREAKING: `fit` on a picture read from a file now says how the picture really sits in its box.** It was always `contain`. A stretched picture now reads as `fill`, one cropped to fill its box as `cover`, one cropped any other way as `fill` with a `crop`, and one in a box with its own proportions still as `contain`. What to do: if you draw `fit` as given, nothing. If you relied on every picture being `contain`, set it yourself after reading, and drop `crop`.
-- **The id of a read deck changes once if the file has anything this version newly reads.** The id is made from what `read()` returns, and it now returns more. If you compare stored reads, read the stored files again rather than comparing across versions.
 - **BREAKING: a code block now reads as a `code` element.** It was a text element full of backticks. What to do: if you handle elements by `type`, handle `code` (`code`, `language`, `style.fontSize`). Only blocks written from this version on are recognised, and only while nobody has edited them; any other still reads as text.
 - **BREAKING: a text box set entirely in the deck's code typeface reads as plain text with `style.fontFamily`.** Every line of it used to be wrapped in backticks. What to do: nothing, unless you looked for the backticks.
 - **BREAKING: a shape with words on it reads as a `shape` with `content`.** It was a text element, so its outline and form were lost. What to do: if you collect a deck's words, take `content` from shapes too. A text box is still `text`.
-- **An empty text box reads as `text` with empty `content`.** It was a rectangle nobody drew. Nothing to do.
-- A size read from a file is the simplest number that writes the same file, so a `fontSize` of 29.01 is now 29. Nothing to do.
-- Characters that would read as markdown are escaped in text read from a file, and only there: `2*3*4` in a file stays `2*3*4` on a slide. Nothing to do.
 - **BREAKING: `direction` means the same everywhere, and the same as in fancy-slides.** `left` = from the left edge, `right` = from the right edge, `up` = from the bottom edge moving up, `down` = from the top edge moving down. In the file a slide transition and a wipe had left and right the wrong way round, and a fly-in had up and down. PowerPoint now plays a deck the way fancy-slides shows it.
   - What to do: if you chose a direction by how the deck looked in fancy-slides, nothing. If you chose it by how it looked in PowerPoint, swap `left` and `right` on slide transitions and wipes, and `up` and `down` on fly-ins.
   - A file written by an earlier version still plays in PowerPoint as it always did, and now reads as what it plays: a slide transition written as `left` reads as `right`, a wipe the same, and a fly-in written as `up` reads as `down`. Write such a deck again from its own data, not from the old file, to get the direction you asked for.
@@ -61,19 +42,29 @@ number cannot make a promise the 0.x range does not allow it to keep.
   - What to do: if you scaled the lengths of such decks yourself, stop. If you stored reads, read the files again. If you want the point size PowerPoint shows, work it out from the slide's width in the file.
   - The slide written from a read deck is still 10 inches wide, and as high as its shape asks for. The whole slide is smaller, so it looks the same on a screen. The original size is not kept.
   - A 13.33 by 7.5 inch slide no longer adds `theme.aspectRatio`: it is 16:9, which is what a deck without one means.
-- **Colours a file takes from its theme are read.** A fill, text, border, background, table or chart colour given as "accent 1", or as a lighter, darker or see-through version of one, was left out, and the writer then used its own. It now reads as the colour the slide shows. A shape whose fill and outline were both given that way, and which has words on it, now reads as a `shape` with `content`. Nothing to do.
 - **BREAKING: a shape whose fill cannot be read has `fill: "transparent"`.** The key was left out, and writing the deck again painted the shape in this package's own violet tint. It applies to a picture as a fill, to a colour that cannot be worked out, and to a shape that states no fill because a style gives it one. What to do: nothing, unless you looked for a missing `fill`; look for `transparent` instead. A shape you author without a `fill` still gets the tint.
-- **Gradient and pattern fills of shapes, text boxes and table cells are read as one colour:** the gradient's first, or the pattern's foreground. They were left out. A shape with words and such a fill now reads as a `shape` with `content`. Nothing to do.
 - **BREAKING: a border's `style` reads as `dashed` or `dotted` where the file says `dash` or `sysDot`,** on text boxes and tables. Both words can now be written too; a text box lost its dashes to them, and a table drew a solid rule. PowerPoint's own names (`dash`, `sysDot`, `dot`, `lgDash` and so on) are still written as they are. What to do: if you compare a style you read with `dash` or `sysDot`, compare with `dashed` or `dotted`. fancy-slides up to 0.28.0 draws `dotted` as dashes.
 - **BREAKING: see-through text and text box fills are written see-through.** `rgba(…)` and `#RRGGBBAA` as a text's `color`, in a table cell too, or as a text box's `fill` were written solid, and read back solid. What to do: if a deck states such a colour and you want it solid, state it without the transparency. Text with the `color` `transparent` or `none` can no longer be seen.
+- **The id of a read deck changes once if the file has anything this version newly reads.** The id is made from what `read()` returns, and it now returns more. If you compare stored reads, read the stored files again rather than comparing across versions.
+- **An empty text box reads as `text` with empty `content`.** It was a rectangle nobody drew. Nothing to do.
+- A size read from a file is the simplest number that writes the same file, so a `fontSize` of 29.01 is now 29. Nothing to do.
+- Characters that would read as markdown are escaped in text read from a file, and only there: `2*3*4` in a file stays `2*3*4` on a slide. Nothing to do.
+- **Colours a file takes from its theme are read.** A fill, text, border, background, table or chart colour given as "accent 1", or as a lighter, darker or see-through version of one, was left out, and the writer then used its own. It now reads as the colour the slide shows. A shape whose fill and outline were both given that way, and which has words on it, now reads as a `shape` with `content`. Nothing to do.
+- **Gradient and pattern fills of shapes, text boxes and table cells are read as one colour:** the gradient's first, or the pattern's foreground. They were left out. A shape with words and such a fill now reads as a `shape` with `content`. Nothing to do.
+- **CI: the lab-certificate gate verifies against the lab's rotated key list.**
+  The lab's first signing key is retired: certificates it already issued still
+  verify, and nothing new it signs ever can. Consumers do nothing.
+- **Releases need a lab-run certificate.** `publish.yml` gains a read-only
+  `lab-certificate` job that every publishing job needs: a tag is published only
+  when the fancy-labs lab has certified that exact version and commit. Consumers
+  do nothing; this changes how releases are cut, not what the package does.
+- Rebranded the display name to Fancy Dev Kit (README and package description). Package names, the npm scope, URLs and the `fancy-ui` MCP id are unchanged.
+- **Docs:** `AGENTS.md` is now the guide to using this package (install, its entries on the Fancy MCP catalog server, API essentials, traps). The contributor notes it held moved to `CONTRIBUTING.md`, and `CLAUDE.md` is now a symlink to it. The README points to the MCP server and to `AGENTS.md`. No code changed; nothing to do.
+- CI: re-pin org third-party allowlist to 2614224
+- Tests: the pinned fancy-conformance fixtures are now 0.72.0. No change to the package; nothing to do.
 
 ### Fixed
 
-- **Tests:** the pinned `fancy-conformance` fixtures move 0.34.0 -> 0.49.0 (the
-  suite pin and CI's checkout `ref` together). The fixture-version test failed
-  against the current suites; shared/strings now runs 14 cases (was 8),
-  shared/decimal 18 and dark-slide/table-cell-model 33, all passing. No package
-  code changed; nothing to do.
 - **A read deck keeps the order things are drawn in.** Elements used to come back with every shape and text box first, then every picture, then every table and chart, so writing the deck again put pictures on top of whatever had been drawn over them. They now come back in the file's own order. Nothing to do, unless you relied on the old grouping: filter on `type` instead.
 - **Shapes inside a group are read where the slide shows them.** Their position and size came back in the group's own coordinates. Nothing to do.
 - **Content a file offers in two versions is read once.** PowerPoint stores some objects twice, for new and for older programs, and both came back, one on top of the other. Nothing to do.
