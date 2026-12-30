@@ -81,6 +81,7 @@ from .drawing import number as _number
 from .group_placement import place_in_groups
 from .nodes import Node as _Node
 from .nodes import at as _at
+from .nodes import body_text
 from .nodes import deep_text as _deep_text
 from .nodes import descendant as _descendant
 from .nodes import descendants as _descendants
@@ -498,24 +499,18 @@ class PptxReader:
             # Always a float, as PHP returns it: a 2:1 slide reads back as 2.0.
             deck["theme"]["aspectRatio"] = self._slide_width_emu / self._slide_height_emu
 
-        # Walk the presentation rel list in order — that, not the part names,
-        # is what defines slide order.
         presentation_rels = self._get_part("ppt/_rels/presentation.xml.rels")
         if presentation_rels is None:
             return deck
 
-        for i, slide_target in enumerate(self._extract_slide_targets(presentation_rels)):
-            slide_xml = self._get_part("ppt/" + slide_target)
+        for i, slide_part in enumerate(self._slide_parts(presentation_rels)):
+            slide_xml = self._get_part(slide_part)
             if slide_xml is None:
                 continue
-            slide_rels = (
-                self._get_part(
-                    "ppt/" + _dirname(slide_target) + "/_rels/" + _basename(slide_target) + ".rels"
-                )
-                or b""
-            )
-            notes = self._read_notes_for(slide_rels)
-            self._current_slide_rels = self._parse_rels(slide_rels, "ppt/" + _dirname(slide_target))
+            folder = _dirname(slide_part)
+            slide_rels = self._get_part(folder + "/_rels/" + _basename(slide_part) + ".rels") or b""
+            notes = self._read_notes_for(slide_rels, folder)
+            self._current_slide_rels = self._parse_rels(slide_rels, folder)
             self._slide_number = i + 1
             self._slide_fallback_ids = 0
 
@@ -611,15 +606,21 @@ class PptxReader:
                 stack.append(segment)
         return "/".join(stack)
 
-    def _extract_slide_targets(self, rels_xml: bytes) -> list[str]:
-        root = _parse_xml(rels_xml)
-        if root is None:
-            return []
-        return [
-            _at(r, "Target") or ""
-            for r in _descendants(root, "Relationship")
-            if (_at(r, "Type") or "").endswith("/slide")
+    def _slide_parts(self, rels_xml: bytes) -> list[str]:
+        """The parts of the slides, in the order the deck shows them.
+
+        One it does not list is not shown, and one listed twice is one slide. A
+        file that lists none has them in the order its relationships name them.
+        """
+        rels = {key: rel for key, rel in self._parse_rels(rels_xml, "ppt").items() if rel["type"].endswith("/slide")}
+        listing = _el(self._tree("ppt/presentation.xml"), "sldIdLst")
+        listed = [
+            rels.get(_attr(slide, ":id"), {}).get("target")
+            for slide in (listing.children if listing is not None else [])
+            if slide.name == "sldId"
         ]
+        parts = listed or [rel["target"] for rel in rels.values()]
+        return list(dict.fromkeys(part for part in parts if part is not None))
 
     def _read_core_text(self, name: str) -> str | None:
         """A Dublin Core property of the package, or None when it is not stated."""
@@ -686,7 +687,7 @@ class PptxReader:
         href: str = rel["raw"]
         return href if is_allowed_link(href, self._limits["maxLinkLength"]) else None
 
-    def _read_notes_for(self, slide_rels_xml: bytes) -> str | None:
+    def _read_notes_for(self, slide_rels_xml: bytes, folder: str) -> str | None:
         if slide_rels_xml == b"":
             return None
         root = _parse_xml(slide_rels_xml)
@@ -694,18 +695,24 @@ class PptxReader:
             return None
         for r in _descendants(root, "Relationship"):
             if (_at(r, "Type") or "").endswith("/notesSlide"):
-                target = (_at(r, "Target") or "").replace("../", "").lstrip("/")
-                notes_xml = self._get_part("ppt/" + target)
+                notes_xml = self._get_part(self._resolve_rel_target(folder, _at(r, "Target") or ""))
                 if notes_xml is None:
                     return None
                 return self._parse_notes_text(notes_xml)
         return None
 
     def _parse_notes_text(self, xml: bytes) -> str:
+        """The words of a notes page, a line for each of its paragraphs and breaks.
+
+        Its number, header, footer and date belong to the page, not to the notes.
+        """
         root = _parse_xml(xml)
-        if root is None:
-            return ""
-        return "\n".join(_deep_text(t) for t in _descendants(root, "t"))
+        boxes = [
+            body_text(_el(sp, "txBody"))
+            for sp in (_descendants(root, "sp") if root is not None else [])
+            if _attr(_el(_el(_el(sp, "nvSpPr"), "nvPr"), "ph"), "type") not in ("sldNum", "hdr", "ftr", "dt")
+        ]
+        return "\n".join(words for words in boxes if words != "")
 
     def _parse_slide(self, xml: bytes, slide_id: str, notes: str | None) -> dict[str, Any]:
         slide: dict[str, Any] = {"id": slide_id, "layout": "blank", "elements": []}
@@ -952,7 +959,7 @@ class PptxReader:
             and "fill" in paint
             and "stroke" in paint
             and (paint["fill"], paint["stroke"]) != ("transparent", "transparent")
-            and _el(sp, "style") is None
+            and (kind not in ("rect", "rounded-rect") or _el(sp, "style") is None)
             and _el(_el(nv_sp_pr, "nvPr"), "ph") is None
         ):
             # A label is centred unless it says otherwise, so it always says.

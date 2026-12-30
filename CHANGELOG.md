@@ -95,6 +95,10 @@ number cannot make a promise the 0.x range does not allow it to keep.
   relationship id with the slide's layout (or, on the second slide, its notes),
   so a program could look up the wrong one. Every picture now has its own id.
   Files written earlier still read in full here; write them again to repair them.
+- **Slides are read in the order the deck shows them.** They came back in the order the file stores them, which differs once someone has moved a slide. A slide the deck does not show is no longer read. Nothing to do.
+- **Speaker notes keep their lines.** A paragraph whose words were styled in parts came back broken into several lines, empty lines were lost, and the page number, header, footer and date of the notes page were mixed in. Nothing to do.
+- **A line break in a table cell is a line break.** Reading a cell with several paragraphs joined their words, and writing one with a line break did not start a new line. Nothing to do.
+- Slides and notes that a file names by their full path in it are found. Nothing to do.
 
 ## [0.15.3] - 2026-11-10
 

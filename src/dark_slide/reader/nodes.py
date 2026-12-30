@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ElementTree
 
 from ..archive.part_xml import parse_xml_or_none
 
-__all__ = ["Node", "at", "deep_text", "descendant", "descendants", "el", "parse_xml"]
+__all__ = ["Node", "at", "body_text", "deep_text", "descendant", "descendants", "el", "parse_xml"]
 
 
 class Node:
@@ -38,11 +38,12 @@ def parse_xml(xml: bytes) -> Node | None:
 
 
 def convert(element: ElementTree.Element) -> Node:
-    node = Node(
-        local(element.tag),
-        {local(k): v for k, v in element.attrib.items()},
-        element.text or "",
-    )
+    attrs = {local(k): v for k, v in element.attrib.items()}
+    # `<p:sldId id="256" r:id="rId2"/>` has two: the second is also kept as `:id`.
+    for key, value in element.attrib.items():
+        if key.endswith("}id"):
+            attrs[":id"] = value
+    node = Node(local(element.tag), attrs, element.text or "")
     for child in element:
         node.children.append(convert(child))
         node.tails.append(child.tail or "")
@@ -99,3 +100,24 @@ def deep_text(node: Node) -> str:
         if i < len(node.tails):
             parts.append(node.tails[i])
     return "".join(parts)
+
+
+def body_text(body: Node | None) -> str:
+    """A text body's words without their looks: a line for each paragraph and break.
+
+    A field is the text it shows. Nothing but empty lines is ``""``.
+    """
+    lines = []
+    for p in body.children if body is not None else []:
+        if p.name != "p":
+            continue
+        line = ""
+        for child in p.children:
+            if child.name == "br":
+                line += "\n"
+            elif child.name in ("r", "fld"):
+                t = el(child, "t")
+                line += deep_text(t) if t is not None else ""
+        lines.append(line)
+    text = "\n".join(lines)
+    return text if text.strip("\n") else ""

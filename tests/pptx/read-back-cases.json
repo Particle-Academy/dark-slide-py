@@ -1708,8 +1708,8 @@
       }
     },
     {
-      "name": "label: a shape painted by the theme reads as its words",
-      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='EEEEEE'/></a:solidFill><a:ln w='9525'><a:solidFill><a:srgbClr val='222222'/></a:solidFill></a:ln></p:spPr><p:style><a:lnRef idx='2'><a:schemeClr val='accent1'/></a:lnRef></p:style><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>x</a:t></a:r></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id='2' name='e'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='ellipse'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='EEEEEE'/></a:solidFill><a:ln w='9525'><a:solidFill><a:srgbClr val='222222'/></a:solidFill></a:ln></p:spPr><p:style><a:lnRef idx='2'><a:schemeClr val='accent1'/></a:lnRef></p:style><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>y</a:t></a:r></a:p></p:txBody></p:sp>",
+      "name": "label: a rectangle beside a theme style reads as a text box, which holds all of it",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='EEEEEE'/></a:solidFill><a:ln w='9525'><a:solidFill><a:srgbClr val='222222'/></a:solidFill></a:ln></p:spPr><p:style><a:lnRef idx='2'><a:schemeClr val='accent1'/></a:lnRef></p:style><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>x</a:t></a:r></a:p></p:txBody></p:sp>",
       "expect": {
         "has": [
           {
@@ -1723,14 +1723,6 @@
                 "width": 2,
                 "color": "#222222"
               }
-            }
-          },
-          {
-            "type": "text",
-            "content": "y",
-            "style": {
-              "fontSize": 28,
-              "color": "#111111"
             }
           }
         ]
@@ -3870,6 +3862,478 @@
       "expect": {
         "has": [
           {
+            "content": "x"
+          }
+        ]
+      }
+    },
+    {
+      "name": "notes: a paragraph in several runs is one line",
+      "tree": "",
+      "rels": [
+        {
+          "id": "rId2",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/notesSlide",
+          "target": "../notesSlides/notesSlide1.xml"
+        }
+      ],
+      "parts": {
+        "ppt/notesSlides/notesSlide1.xml": "<p:notes xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:cSld><p:spTree><p:nvGrpSpPr/><p:grpSpPr/><p:sp><p:nvSpPr><p:cNvPr id='3' name='n'/><p:cNvSpPr/><p:nvPr><p:ph type='body'/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang='en-US'/><a:t>Say </a:t></a:r><a:r><a:rPr lang='en-US'/><a:t>this</a:t></a:r><a:r><a:rPr lang='en-US'/><a:t> first.</a:t></a:r></a:p><a:p><a:r><a:rPr lang='en-US'/><a:t>Then that.</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:notes>"
+      },
+      "expect": {
+        "slide": {
+          "notes": "Say this first.\nThen that."
+        }
+      }
+    },
+    {
+      "name": "notes: a break is a new line, and an empty line stays",
+      "tree": "",
+      "rels": [
+        {
+          "id": "rId2",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/notesSlide",
+          "target": "../notesSlides/notesSlide1.xml"
+        }
+      ],
+      "parts": {
+        "ppt/notesSlides/notesSlide1.xml": "<p:notes xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:cSld><p:spTree><p:nvGrpSpPr/><p:grpSpPr/><p:sp><p:nvSpPr><p:cNvPr id='3' name='n'/><p:cNvSpPr/><p:nvPr><p:ph type='body'/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang='en-US'/><a:t>a</a:t></a:r><a:br/><a:r><a:rPr lang='en-US'/><a:t>b</a:t></a:r></a:p><a:p></a:p><a:p><a:r><a:rPr lang='en-US'/><a:t>c</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:notes>"
+      },
+      "expect": {
+        "slide": {
+          "notes": "a\nb\n\nc"
+        }
+      }
+    },
+    {
+      "name": "notes: the page's own number, header, footer and date are not notes",
+      "tree": "",
+      "rels": [
+        {
+          "id": "rId2",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/notesSlide",
+          "target": "../notesSlides/notesSlide1.xml"
+        }
+      ],
+      "parts": {
+        "ppt/notesSlides/notesSlide1.xml": "<p:notes xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:cSld><p:spTree><p:nvGrpSpPr/><p:grpSpPr/><p:sp><p:nvSpPr><p:cNvPr id='3' name='n'/><p:cNvSpPr/><p:nvPr><p:ph type='sldImg'/></p:nvPr></p:nvSpPr><p:spPr/></p:sp><p:sp><p:nvSpPr><p:cNvPr id='3' name='n'/><p:cNvSpPr/><p:nvPr><p:ph type='hdr'/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang='en-US'/><a:t>Header</a:t></a:r></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id='3' name='n'/><p:cNvSpPr/><p:nvPr><p:ph type='dt'/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:p><a:fld id='{1}' type='datetime1'><a:t>1/1/2030</a:t></a:fld></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id='3' name='n'/><p:cNvSpPr/><p:nvPr><p:ph type='body'/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang='en-US'/><a:t>Mine</a:t></a:r></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id='3' name='n'/><p:cNvSpPr/><p:nvPr><p:ph type='ftr'/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang='en-US'/><a:t>Footer</a:t></a:r></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id='3' name='n'/><p:cNvSpPr/><p:nvPr><p:ph type='sldNum'/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:p><a:fld id='{2}' type='slidenum'><a:t>7</a:t></a:fld></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:notes>"
+      },
+      "expect": {
+        "slide": {
+          "notes": "Mine"
+        }
+      }
+    },
+    {
+      "name": "notes: a field in the words is its text",
+      "tree": "",
+      "rels": [
+        {
+          "id": "rId2",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/notesSlide",
+          "target": "../notesSlides/notesSlide1.xml"
+        }
+      ],
+      "parts": {
+        "ppt/notesSlides/notesSlide1.xml": "<p:notes xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:cSld><p:spTree><p:nvGrpSpPr/><p:grpSpPr/><p:sp><p:nvSpPr><p:cNvPr id='3' name='n'/><p:cNvSpPr/><p:nvPr><p:ph type='body'/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang='en-US'/><a:t>On slide </a:t></a:r><a:fld id='{2}' type='slidenum'><a:t>7</a:t></a:fld></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:notes>"
+      },
+      "expect": {
+        "slide": {
+          "notes": "On slide 7"
+        }
+      }
+    },
+    {
+      "name": "notes: words in a box of their own follow",
+      "tree": "",
+      "rels": [
+        {
+          "id": "rId2",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/notesSlide",
+          "target": "../notesSlides/notesSlide1.xml"
+        }
+      ],
+      "parts": {
+        "ppt/notesSlides/notesSlide1.xml": "<p:notes xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:cSld><p:spTree><p:nvGrpSpPr/><p:grpSpPr/><p:sp><p:nvSpPr><p:cNvPr id='3' name='n'/><p:cNvSpPr/><p:nvPr><p:ph type='body'/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang='en-US'/><a:t>One</a:t></a:r></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id='3' name='n'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:p></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id='3' name='n'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang='en-US'/><a:t>Two</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:notes>"
+      },
+      "expect": {
+        "slide": {
+          "notes": "One\nTwo"
+        }
+      }
+    },
+    {
+      "name": "notes: a page with no words is no notes",
+      "tree": "",
+      "rels": [
+        {
+          "id": "rId2",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/notesSlide",
+          "target": "../notesSlides/notesSlide1.xml"
+        }
+      ],
+      "parts": {
+        "ppt/notesSlides/notesSlide1.xml": "<p:notes xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:cSld><p:spTree><p:nvGrpSpPr/><p:grpSpPr/><p:sp><p:nvSpPr><p:cNvPr id='3' name='n'/><p:cNvSpPr/><p:nvPr><p:ph type='body'/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:p></a:p><a:p></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:notes>"
+      },
+      "expect": {
+        "slide": {
+          "notes": null
+        }
+      }
+    },
+    {
+      "name": "notes: a place given from the top of the file",
+      "tree": "",
+      "rels": [
+        {
+          "id": "rId2",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/notesSlide",
+          "target": "/ppt/notesSlides/notesSlide1.xml"
+        }
+      ],
+      "parts": {
+        "ppt/notesSlides/notesSlide1.xml": "<p:notes xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:cSld><p:spTree><p:nvGrpSpPr/><p:grpSpPr/><p:sp><p:nvSpPr><p:cNvPr id='3' name='n'/><p:cNvSpPr/><p:nvPr><p:ph type='body'/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:p><a:r><a:rPr lang='en-US'/><a:t>Found</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:notes>"
+      },
+      "expect": {
+        "slide": {
+          "notes": "Found"
+        }
+      }
+    },
+    {
+      "name": "slides: in the order the deck shows them, not the order the file stores them",
+      "tree": "",
+      "parts": {
+        "ppt/presentation.xml": "<p:presentation xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:sldIdLst><p:sldId id='256' r:id='rId3'/><p:sldId id='257' r:id='rId1'/><p:sldId id='258' r:id='rId2'/></p:sldIdLst><p:sldSz cx=\"9144000\" cy=\"5143500\"/></p:presentation>",
+        "ppt/_rels/presentation.xml.rels": "<Relationships xmlns='http://schemas.openxmlformats.org/package/2006/relationships'><Relationship Id='rId1' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide' Target='slides/slide1.xml'/><Relationship Id='rId2' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide' Target='slides/slide2.xml'/><Relationship Id='rId3' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide' Target='slides/slide3.xml'/></Relationships>",
+        "ppt/slides/slide1.xml": "<p:sld xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val='111111'/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree/></p:cSld></p:sld>",
+        "ppt/slides/slide2.xml": "<p:sld xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val='222222'/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree/></p:cSld></p:sld>",
+        "ppt/slides/slide3.xml": "<p:sld xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val='333333'/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree/></p:cSld></p:sld>"
+      },
+      "expect": {
+        "deck": {
+          "slides": [
+            {
+              "id": "imported-slide-1",
+              "layout": "blank",
+              "elements": [],
+              "background": {
+                "color": "#333333"
+              }
+            },
+            {
+              "id": "imported-slide-2",
+              "layout": "blank",
+              "elements": [],
+              "background": {
+                "color": "#111111"
+              }
+            },
+            {
+              "id": "imported-slide-3",
+              "layout": "blank",
+              "elements": [],
+              "background": {
+                "color": "#222222"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "slides: one the deck does not show is not read",
+      "tree": "",
+      "parts": {
+        "ppt/presentation.xml": "<p:presentation xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:sldIdLst><p:sldId id='256' r:id='rId2'/><p:sldId id='257' r:id='rId9'/><p:sldId id='258' r:id='rId1'/></p:sldIdLst><p:sldSz cx=\"9144000\" cy=\"5143500\"/></p:presentation>",
+        "ppt/_rels/presentation.xml.rels": "<Relationships xmlns='http://schemas.openxmlformats.org/package/2006/relationships'><Relationship Id='rId1' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide' Target='slides/slide1.xml'/><Relationship Id='rId2' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide' Target='slides/slide2.xml'/><Relationship Id='rId3' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide' Target='slides/slide3.xml'/></Relationships>",
+        "ppt/slides/slide1.xml": "<p:sld xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val='111111'/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree/></p:cSld></p:sld>",
+        "ppt/slides/slide2.xml": "<p:sld xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val='222222'/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree/></p:cSld></p:sld>",
+        "ppt/slides/slide3.xml": "<p:sld xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val='333333'/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree/></p:cSld></p:sld>"
+      },
+      "expect": {
+        "deck": {
+          "slides": [
+            {
+              "id": "imported-slide-1",
+              "layout": "blank",
+              "elements": [],
+              "background": {
+                "color": "#222222"
+              }
+            },
+            {
+              "id": "imported-slide-2",
+              "layout": "blank",
+              "elements": [],
+              "background": {
+                "color": "#111111"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "slides: one listed again and again is read once",
+      "tree": "",
+      "parts": {
+        "ppt/presentation.xml": "<p:presentation xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:sldIdLst><p:sldId id='256' r:id='rId1'/><p:sldId id='257' r:id='rId2'/><p:sldId id='258' r:id='rId1'/><p:sldId id='259' r:id='rId1'/><p:sldId id='260' r:id='rId2'/></p:sldIdLst><p:sldSz cx=\"9144000\" cy=\"5143500\"/></p:presentation>",
+        "ppt/_rels/presentation.xml.rels": "<Relationships xmlns='http://schemas.openxmlformats.org/package/2006/relationships'><Relationship Id='rId1' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide' Target='slides/slide1.xml'/><Relationship Id='rId2' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide' Target='slides/slide2.xml'/><Relationship Id='rId3' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide' Target='slides/slide3.xml'/></Relationships>",
+        "ppt/slides/slide1.xml": "<p:sld xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val='111111'/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree/></p:cSld></p:sld>",
+        "ppt/slides/slide2.xml": "<p:sld xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val='222222'/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree/></p:cSld></p:sld>",
+        "ppt/slides/slide3.xml": "<p:sld xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val='333333'/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree/></p:cSld></p:sld>"
+      },
+      "expect": {
+        "deck": {
+          "slides": [
+            {
+              "id": "imported-slide-1",
+              "layout": "blank",
+              "elements": [],
+              "background": {
+                "color": "#111111"
+              }
+            },
+            {
+              "id": "imported-slide-2",
+              "layout": "blank",
+              "elements": [],
+              "background": {
+                "color": "#222222"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "slides: whichever of its two ids comes first",
+      "tree": "",
+      "parts": {
+        "ppt/presentation.xml": "<p:presentation xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:sldIdLst><p:sldId r:id='rId2' id='256'/><p:sldId r:id='rId1' id='257'/><p:sldId r:id='rId3' id='258'/></p:sldIdLst><p:sldSz cx=\"9144000\" cy=\"5143500\"/></p:presentation>",
+        "ppt/_rels/presentation.xml.rels": "<Relationships xmlns='http://schemas.openxmlformats.org/package/2006/relationships'><Relationship Id='rId1' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide' Target='slides/slide1.xml'/><Relationship Id='rId2' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide' Target='slides/slide2.xml'/><Relationship Id='rId3' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide' Target='slides/slide3.xml'/></Relationships>",
+        "ppt/slides/slide1.xml": "<p:sld xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val='111111'/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree/></p:cSld></p:sld>",
+        "ppt/slides/slide2.xml": "<p:sld xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val='222222'/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree/></p:cSld></p:sld>",
+        "ppt/slides/slide3.xml": "<p:sld xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val='333333'/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree/></p:cSld></p:sld>"
+      },
+      "expect": {
+        "deck": {
+          "slides": [
+            {
+              "id": "imported-slide-1",
+              "layout": "blank",
+              "elements": [],
+              "background": {
+                "color": "#222222"
+              }
+            },
+            {
+              "id": "imported-slide-2",
+              "layout": "blank",
+              "elements": [],
+              "background": {
+                "color": "#111111"
+              }
+            },
+            {
+              "id": "imported-slide-3",
+              "layout": "blank",
+              "elements": [],
+              "background": {
+                "color": "#333333"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "slides: a file that lists none has them as it stores them",
+      "tree": "",
+      "parts": {
+        "ppt/presentation.xml": "<p:presentation xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:sldSz cx=\"9144000\" cy=\"5143500\"/></p:presentation>",
+        "ppt/_rels/presentation.xml.rels": "<Relationships xmlns='http://schemas.openxmlformats.org/package/2006/relationships'><Relationship Id='rId1' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide' Target='slides/slide1.xml'/><Relationship Id='rId2' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide' Target='slides/slide2.xml'/><Relationship Id='rId3' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide' Target='slides/slide3.xml'/></Relationships>",
+        "ppt/slides/slide1.xml": "<p:sld xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val='111111'/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree/></p:cSld></p:sld>",
+        "ppt/slides/slide2.xml": "<p:sld xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val='222222'/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree/></p:cSld></p:sld>",
+        "ppt/slides/slide3.xml": "<p:sld xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val='333333'/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree/></p:cSld></p:sld>"
+      },
+      "expect": {
+        "deck": {
+          "slides": [
+            {
+              "id": "imported-slide-1",
+              "layout": "blank",
+              "elements": [],
+              "background": {
+                "color": "#111111"
+              }
+            },
+            {
+              "id": "imported-slide-2",
+              "layout": "blank",
+              "elements": [],
+              "background": {
+                "color": "#222222"
+              }
+            },
+            {
+              "id": "imported-slide-3",
+              "layout": "blank",
+              "elements": [],
+              "background": {
+                "color": "#333333"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "slides: a place given from the top of the file",
+      "tree": "",
+      "parts": {
+        "ppt/presentation.xml": "<p:presentation xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:sldIdLst><p:sldId id='256' r:id='rId1'/><p:sldId id='257' r:id='rId2'/><p:sldId id='258' r:id='rId3'/></p:sldIdLst><p:sldSz cx=\"9144000\" cy=\"5143500\"/></p:presentation>",
+        "ppt/_rels/presentation.xml.rels": "<Relationships xmlns='http://schemas.openxmlformats.org/package/2006/relationships'><Relationship Id='rId1' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide' Target='/ppt/slides/slide1.xml'/><Relationship Id='rId2' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide' Target='slides/slide2.xml'/><Relationship Id='rId3' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide' Target='./slides/slide3.xml'/></Relationships>",
+        "ppt/slides/slide1.xml": "<p:sld xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val='111111'/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree/></p:cSld></p:sld>",
+        "ppt/slides/slide2.xml": "<p:sld xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val='222222'/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree/></p:cSld></p:sld>",
+        "ppt/slides/slide3.xml": "<p:sld xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main' xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val='333333'/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree/></p:cSld></p:sld>"
+      },
+      "expect": {
+        "deck": {
+          "slides": [
+            {
+              "id": "imported-slide-1",
+              "layout": "blank",
+              "elements": [],
+              "background": {
+                "color": "#111111"
+              }
+            },
+            {
+              "id": "imported-slide-2",
+              "layout": "blank",
+              "elements": [],
+              "background": {
+                "color": "#222222"
+              }
+            },
+            {
+              "id": "imported-slide-3",
+              "layout": "blank",
+              "elements": [],
+              "background": {
+                "color": "#333333"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "table: paragraphs in a cell are lines",
+      "tree": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id='4' name='g'/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></p:xfrm><a:graphic><a:graphicData uri='http://schemas.openxmlformats.org/drawingml/2006/table'><a:tbl><a:tblPr/><a:tblGrid><a:gridCol w='914400'/><a:gridCol w='914400'/></a:tblGrid><a:tr h='381000'><a:tc><a:txBody><a:bodyPr/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>Two</a:t></a:r></a:p><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>lines</a:t></a:r></a:p></a:txBody><a:tcPr anchor='ctr'/></a:tc><a:tc><a:txBody><a:bodyPr/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>x</a:t></a:r></a:p></a:txBody><a:tcPr anchor='ctr'/></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "expect": {
+        "has": [
+          {
+            "rows": [
+              {
+                "col1": "Two\nlines",
+                "col2": "x"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "table: a break in a cell is a line",
+      "tree": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id='4' name='g'/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></p:xfrm><a:graphic><a:graphicData uri='http://schemas.openxmlformats.org/drawingml/2006/table'><a:tbl><a:tblPr/><a:tblGrid><a:gridCol w='914400'/><a:gridCol w='914400'/></a:tblGrid><a:tr h='381000'><a:tc><a:txBody><a:bodyPr/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>Two</a:t></a:r><a:br><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr></a:br><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>lines</a:t></a:r></a:p></a:txBody><a:tcPr anchor='ctr'/></a:tc><a:tc><a:txBody><a:bodyPr/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>x</a:t></a:r></a:p></a:txBody><a:tcPr anchor='ctr'/></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "expect": {
+        "has": [
+          {
+            "rows": [
+              {
+                "col1": "Two\nlines",
+                "col2": "x"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "table: an empty line in a cell stays",
+      "tree": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id='4' name='g'/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></p:xfrm><a:graphic><a:graphicData uri='http://schemas.openxmlformats.org/drawingml/2006/table'><a:tbl><a:tblPr/><a:tblGrid><a:gridCol w='914400'/><a:gridCol w='914400'/></a:tblGrid><a:tr h='381000'><a:tc><a:txBody><a:bodyPr/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>a</a:t></a:r></a:p><a:p></a:p><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>b</a:t></a:r></a:p></a:txBody><a:tcPr anchor='ctr'/></a:tc><a:tc><a:txBody><a:bodyPr/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>x</a:t></a:r></a:p></a:txBody><a:tcPr anchor='ctr'/></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "expect": {
+        "has": [
+          {
+            "rows": [
+              {
+                "col1": "a\n\nb",
+                "col2": "x"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "table: a cell of empty paragraphs is empty",
+      "tree": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id='4' name='g'/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></p:xfrm><a:graphic><a:graphicData uri='http://schemas.openxmlformats.org/drawingml/2006/table'><a:tbl><a:tblPr/><a:tblGrid><a:gridCol w='914400'/><a:gridCol w='914400'/></a:tblGrid><a:tr h='381000'><a:tc><a:txBody><a:bodyPr/><a:p></a:p><a:p></a:p></a:txBody><a:tcPr anchor='ctr'/></a:tc><a:tc><a:txBody><a:bodyPr/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>x</a:t></a:r></a:p></a:txBody><a:tcPr anchor='ctr'/></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "expect": {
+        "has": [
+          {
+            "rows": [
+              {
+                "col1": "",
+                "col2": "x"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "label: an ellipse that states its own paint keeps its form beside a theme style",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='ellipse'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='EEEEEE'/></a:solidFill><a:ln w='9525'><a:solidFill><a:srgbClr val='222222'/></a:solidFill></a:ln></p:spPr><p:style><a:lnRef idx='2'><a:schemeClr val='accent1'/></a:lnRef><a:fillRef idx='1'><a:schemeClr val='accent1'/></a:fillRef><a:effectRef idx='0'><a:schemeClr val='accent1'/></a:effectRef><a:fontRef idx='minor'><a:schemeClr val='lt1'/></a:fontRef></p:style><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>x</a:t></a:r></a:p></p:txBody></p:sp>",
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "shape": "ellipse",
+            "fill": "#EEEEEE",
+            "stroke": "#222222",
+            "content": "x"
+          }
+        ]
+      }
+    },
+    {
+      "name": "label: a triangle that states its own paint keeps its form beside a theme style",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='triangle'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='EEEEEE'/></a:solidFill><a:ln w='9525'><a:solidFill><a:srgbClr val='222222'/></a:solidFill></a:ln></p:spPr><p:style><a:lnRef idx='2'><a:schemeClr val='accent1'/></a:lnRef><a:fillRef idx='1'><a:schemeClr val='accent1'/></a:fillRef><a:effectRef idx='0'><a:schemeClr val='accent1'/></a:effectRef><a:fontRef idx='minor'><a:schemeClr val='lt1'/></a:fontRef></p:style><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>x</a:t></a:r></a:p></p:txBody></p:sp>",
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "shape": "triangle",
+            "fill": "#EEEEEE",
+            "stroke": "#222222",
+            "content": "x"
+          }
+        ]
+      }
+    },
+    {
+      "name": "label: an arrow that states its own paint keeps its form beside a theme style",
+      "tree": "<p:sp><p:nvSpPr><p:cNvPr id='2' name='s'/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rightArrow'><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val='EEEEEE'/></a:solidFill><a:ln w='9525'><a:solidFill><a:srgbClr val='222222'/></a:solidFill></a:ln></p:spPr><p:style><a:lnRef idx='2'><a:schemeClr val='accent1'/></a:lnRef><a:fillRef idx='1'><a:schemeClr val='accent1'/></a:fillRef><a:effectRef idx='0'><a:schemeClr val='accent1'/></a:effectRef><a:fontRef idx='minor'><a:schemeClr val='lt1'/></a:fontRef></p:style><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang='en-US' sz='1050'><a:solidFill><a:srgbClr val='111111'/></a:solidFill></a:rPr><a:t>x</a:t></a:r></a:p></p:txBody></p:sp>",
+      "expect": {
+        "has": [
+          {
+            "type": "shape",
+            "shape": "arrow",
+            "fill": "#EEEEEE",
+            "stroke": "#222222",
             "content": "x"
           }
         ]

@@ -18,7 +18,7 @@ import re
 from typing import Any
 
 from .drawing import attr, color, number, opaque
-from .nodes import Node, deep_text, el
+from .nodes import Node, body_text, el
 from .pixels import from_emu, from_hundredths
 from .text_body import ALIGNMENTS
 from .text_box import DEFAULT_INSETS, differing_sides
@@ -201,19 +201,16 @@ def _cell(tc: Node) -> dict[str, Any]:
     A property its words carry is None when there are no words to carry it; a
     border is None when the file does not state it.
     """
-    text = ""
+    tx_body = el(tc, "txBody")
+    text = body_text(tx_body)
     r_pr: Node | None = None
     end: Node | None = None
     algn: str | None = None
-    tx_body = el(tc, "txBody")
     for p in tx_body.children if tx_body is not None else []:
         if p.name != "p":
             continue
         algn = attr(el(p, "pPr"), "algn") if algn is None else algn
         for child in p.children:
-            if child.name in ("r", "fld"):
-                t = el(child, "t")
-                text += deep_text(t) if t is not None else ""
             if child.name == "r":
                 r_pr = el(child, "rPr") if r_pr is None else r_pr
             elif child.name == "endParaRPr":
