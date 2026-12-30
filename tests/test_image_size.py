@@ -7,12 +7,8 @@ than taking an imaging dependency (see CONTRIBUTING.md), which makes "it matches
 PHP" a claim — so this file turns it into a test result by running PHP's
 builtin over the same bytes.
 
-**It covers MORE than the Node port does.** ``dark-slide-js``'s ``getImageSize``
-handles PNG, GIF and JPEG only, while PHP's builtin also reads WebP and BMP —
-so a WebP with ``fit: cover`` gets a real centre-crop in PHP and a stretched
-fill in Node. The polyglot spec lists that as divergence #3 for the pair. PHP is
-the reference for the trio, so this port follows PHP, and the two extra rows
-below are the evidence rather than the intention.
+The Node port reads the same five formats; the shared read-back cases check that
+the three engines agree.
 """
 
 from __future__ import annotations

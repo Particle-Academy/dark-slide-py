@@ -204,6 +204,427 @@
           "kept"
         ]
       }
+    },
+    {
+      "name": "picture: stretched out of its proportions is fill",
+      "tree": "<p:pic><p:nvPicPr><p:cNvPr id='3' name='img'></p:cNvPr><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed='rId9'/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom></p:spPr></p:pic>",
+      "rels": [
+        {
+          "id": "rId9",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image",
+          "target": "../media/image1.png"
+        }
+      ],
+      "media": {
+        "image1.png": "iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAIAAABwJOjsAAAAJElEQVR42mPQy342IIhh1OJRi0ctHrV41OJRi0ctHrV45FgMADCcrR2EJdqYAAAAAElFTkSuQmCC"
+      },
+      "expect": {
+        "has": [
+          {
+            "fit": "fill",
+            "crop": null,
+            "alt": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "picture: in a box with its own proportions is contain",
+      "tree": "<p:pic><p:nvPicPr><p:cNvPr id='3' name='img'></p:cNvPr><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed='rId9'/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom></p:spPr></p:pic>",
+      "rels": [
+        {
+          "id": "rId9",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image",
+          "target": "../media/image1.png"
+        }
+      ],
+      "media": {
+        "image1.png": "iVBORw0KGgoAAAANSUhEUgAAACAAAAASCAIAAAC1qksFAAAAH0lEQVR42mPQy35GU8QwasGoBaMWjFowasGoBfSwAADIqV3ubMVkQQAAAABJRU5ErkJggg=="
+      },
+      "expect": {
+        "has": [
+          {
+            "fit": "contain",
+            "crop": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "picture: a hair off its proportions is still contain",
+      "tree": "<p:pic><p:nvPicPr><p:cNvPr id='3' name='img'></p:cNvPr><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed='rId9'/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1029700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom></p:spPr></p:pic>",
+      "rels": [
+        {
+          "id": "rId9",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image",
+          "target": "../media/image1.png"
+        }
+      ],
+      "media": {
+        "image1.png": "iVBORw0KGgoAAAANSUhEUgAAACAAAAASCAIAAAC1qksFAAAAH0lEQVR42mPQy35GU8QwasGoBaMWjFowasGoBfSwAADIqV3ubMVkQQAAAABJRU5ErkJggg=="
+      },
+      "expect": {
+        "has": [
+          {
+            "fit": "contain",
+            "w": 0.2,
+            "h": 0.2001944201419267
+          }
+        ]
+      }
+    },
+    {
+      "name": "picture: cropped as cover crops a wide picture",
+      "tree": "<p:pic><p:nvPicPr><p:cNvPr id='3' name='img'></p:cNvPr><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed='rId9'/><a:srcRect l='5556' t='0' r='5556' b='0'/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom></p:spPr></p:pic>",
+      "rels": [
+        {
+          "id": "rId9",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image",
+          "target": "../media/image1.png"
+        }
+      ],
+      "media": {
+        "image1.png": "iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAIAAABwJOjsAAAAJElEQVR42mPQy342IIhh1OJRi0ctHrV41OJRi0ctHrV45FgMADCcrR2EJdqYAAAAAElFTkSuQmCC"
+      },
+      "expect": {
+        "has": [
+          {
+            "fit": "cover",
+            "crop": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "picture: cropped as cover crops a tall picture",
+      "tree": "<p:pic><p:nvPicPr><p:cNvPr id='3' name='img'></p:cNvPr><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed='rId9'/><a:srcRect l='0' t='35938' r='0' b='35938'/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom></p:spPr></p:pic>",
+      "rels": [
+        {
+          "id": "rId9",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image",
+          "target": "../media/image1.png"
+        }
+      ],
+      "media": {
+        "image1.png": "iVBORw0KGgoAAAANSUhEUgAAABQAAAAoCAIAAABxU02MAAAAJElEQVR42mPQy35GNmIY1TyqeVTzqOZRzaOaRzWPah7VTC4CAPQirR1uw8/tAAAAAElFTkSuQmCC"
+      },
+      "expect": {
+        "has": [
+          {
+            "fit": "cover",
+            "crop": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "picture: cropped any other way states the crop",
+      "tree": "<p:pic><p:nvPicPr><p:cNvPr id='3' name='img'></p:cNvPr><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed='rId9'/><a:srcRect l='10000' t='20000' r='40000' b='30000'/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom></p:spPr></p:pic>",
+      "rels": [
+        {
+          "id": "rId9",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image",
+          "target": "../media/image1.png"
+        }
+      ],
+      "media": {
+        "image1.png": "iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAIAAABwJOjsAAAAJElEQVR42mPQy342IIhh1OJRi0ctHrV41OJRi0ctHrV45FgMADCcrR2EJdqYAAAAAElFTkSuQmCC"
+      },
+      "expect": {
+        "has": [
+          {
+            "fit": "fill",
+            "crop": {
+              "x": 0.1,
+              "y": 0.2,
+              "w": 0.5,
+              "h": 0.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "picture: cropped on one side only states the crop",
+      "tree": "<p:pic><p:nvPicPr><p:cNvPr id='3' name='img'></p:cNvPr><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed='rId9'/><a:srcRect r='25000'/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom></p:spPr></p:pic>",
+      "rels": [
+        {
+          "id": "rId9",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image",
+          "target": "../media/image1.png"
+        }
+      ],
+      "media": {
+        "image1.png": "iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAIAAABwJOjsAAAAJElEQVR42mPQy342IIhh1OJRi0ctHrV41OJRi0ctHrV45FgMADCcrR2EJdqYAAAAAElFTkSuQmCC"
+      },
+      "expect": {
+        "has": [
+          {
+            "fit": "fill",
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "w": 0.75,
+              "h": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "picture: an empty srcRect is no crop",
+      "tree": "<p:pic><p:nvPicPr><p:cNvPr id='3' name='img'></p:cNvPr><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed='rId9'/><a:srcRect/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom></p:spPr></p:pic>",
+      "rels": [
+        {
+          "id": "rId9",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image",
+          "target": "../media/image1.png"
+        }
+      ],
+      "media": {
+        "image1.png": "iVBORw0KGgoAAAANSUhEUgAAACAAAAASCAIAAAC1qksFAAAAH0lEQVR42mPQy35GU8QwasGoBaMWjFowasGoBfSwAADIqV3ubMVkQQAAAABJRU5ErkJggg=="
+      },
+      "expect": {
+        "has": [
+          {
+            "fit": "contain",
+            "crop": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "picture: a crop reaching outside the picture is not stated",
+      "tree": "<p:pic><p:nvPicPr><p:cNvPr id='3' name='img'></p:cNvPr><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed='rId9'/><a:srcRect l='-10000' r='-10000'/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom></p:spPr></p:pic>",
+      "rels": [
+        {
+          "id": "rId9",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image",
+          "target": "../media/image1.png"
+        }
+      ],
+      "media": {
+        "image1.png": "iVBORw0KGgoAAAANSUhEUgAAACAAAAASCAIAAAC1qksFAAAAH0lEQVR42mPQy35GU8QwasGoBaMWjFowasGoBfSwAADIqV3ubMVkQQAAAABJRU5ErkJggg=="
+      },
+      "expect": {
+        "has": [
+          {
+            "fit": "contain",
+            "crop": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "picture: a crop that leaves nothing is not stated",
+      "tree": "<p:pic><p:nvPicPr><p:cNvPr id='3' name='img'></p:cNvPr><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed='rId9'/><a:srcRect l='60000' r='60000'/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom></p:spPr></p:pic>",
+      "rels": [
+        {
+          "id": "rId9",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image",
+          "target": "../media/image1.png"
+        }
+      ],
+      "media": {
+        "image1.png": "iVBORw0KGgoAAAANSUhEUgAAACAAAAASCAIAAAC1qksFAAAAH0lEQVR42mPQy35GU8QwasGoBaMWjFowasGoBfSwAADIqV3ubMVkQQAAAABJRU5ErkJggg=="
+      },
+      "expect": {
+        "has": [
+          {
+            "fit": "contain",
+            "crop": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "picture: a file whose size cannot be read is fill",
+      "tree": "<p:pic><p:nvPicPr><p:cNvPr id='3' name='img'></p:cNvPr><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed='rId9'/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom></p:spPr></p:pic>",
+      "rels": [
+        {
+          "id": "rId9",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image",
+          "target": "../media/image1.png"
+        }
+      ],
+      "media": {
+        "image1.png": "bm90IGEgcGljdHVyZSBhdCBhbGwsIG9ubHkgd29yZHM="
+      },
+      "expect": {
+        "has": [
+          {
+            "fit": "fill"
+          }
+        ]
+      }
+    },
+    {
+      "name": "picture: alternative text comes back",
+      "tree": "<p:pic><p:nvPicPr><p:cNvPr id='3' name='img' descr='A blue &amp; white box'></p:cNvPr><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed='rId9'/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom></p:spPr></p:pic>",
+      "rels": [
+        {
+          "id": "rId9",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image",
+          "target": "../media/image1.png"
+        }
+      ],
+      "media": {
+        "image1.png": "iVBORw0KGgoAAAANSUhEUgAAACAAAAASCAIAAAC1qksFAAAAH0lEQVR42mPQy35GU8QwasGoBaMWjFowasGoBfSwAADIqV3ubMVkQQAAAABJRU5ErkJggg=="
+      },
+      "expect": {
+        "has": [
+          {
+            "alt": "A blue & white box"
+          }
+        ]
+      }
+    },
+    {
+      "name": "picture: empty alternative text is none",
+      "tree": "<p:pic><p:nvPicPr><p:cNvPr id='3' name='img' descr=''></p:cNvPr><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed='rId9'/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom></p:spPr></p:pic>",
+      "rels": [
+        {
+          "id": "rId9",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image",
+          "target": "../media/image1.png"
+        }
+      ],
+      "media": {
+        "image1.png": "iVBORw0KGgoAAAANSUhEUgAAACAAAAASCAIAAAC1qksFAAAAH0lEQVR42mPQy35GU8QwasGoBaMWjFowasGoBfSwAADIqV3ubMVkQQAAAABJRU5ErkJggg=="
+      },
+      "expect": {
+        "has": [
+          {
+            "alt": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "picture: the size of a GIF is read",
+      "tree": "<p:pic><p:nvPicPr><p:cNvPr id='3' name='img'></p:cNvPr><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed='rId9'/><a:srcRect l='5556' t='0' r='5556' b='0'/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom></p:spPr></p:pic>",
+      "rels": [
+        {
+          "id": "rId9",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image",
+          "target": "../media/image1.png"
+        }
+      ],
+      "media": {
+        "image1.png": "R0lGODlhKAAUAPAAAAAAAP///zs="
+      },
+      "expect": {
+        "has": [
+          {
+            "fit": "cover"
+          }
+        ]
+      }
+    },
+    {
+      "name": "picture: the size of a JPEG is read",
+      "tree": "<p:pic><p:nvPicPr><p:cNvPr id='3' name='img'></p:cNvPr><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed='rId9'/><a:srcRect l='5556' t='0' r='5556' b='0'/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom></p:spPr></p:pic>",
+      "rels": [
+        {
+          "id": "rId9",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image",
+          "target": "../media/image1.png"
+        }
+      ],
+      "media": {
+        "image1.png": "/9j/4AAEAAD/wAARCAAUACgDAREAAhEBAxEB/9k="
+      },
+      "expect": {
+        "has": [
+          {
+            "fit": "cover"
+          }
+        ]
+      }
+    },
+    {
+      "name": "picture: the size of a WebP is read",
+      "tree": "<p:pic><p:nvPicPr><p:cNvPr id='3' name='img'></p:cNvPr><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed='rId9'/><a:srcRect l='5556' t='0' r='5556' b='0'/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom></p:spPr></p:pic>",
+      "rels": [
+        {
+          "id": "rId9",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image",
+          "target": "../media/image1.png"
+        }
+      ],
+      "media": {
+        "image1.png": "UklGRhgAAABXRUJQVlA4IAwAAAAAAACdASooABQAAAA="
+      },
+      "expect": {
+        "has": [
+          {
+            "fit": "cover"
+          }
+        ]
+      }
+    },
+    {
+      "name": "picture: the size of a lossless WebP is read",
+      "tree": "<p:pic><p:nvPicPr><p:cNvPr id='3' name='img'></p:cNvPr><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed='rId9'/><a:srcRect l='5556' t='0' r='5556' b='0'/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom></p:spPr></p:pic>",
+      "rels": [
+        {
+          "id": "rId9",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image",
+          "target": "../media/image1.png"
+        }
+      ],
+      "media": {
+        "image1.png": "UklGRhkAAABXRUJQVlA4TAwAAAAvJ8AEAAAAAAAAAAAA"
+      },
+      "expect": {
+        "has": [
+          {
+            "fit": "cover"
+          }
+        ]
+      }
+    },
+    {
+      "name": "picture: the size of an extended WebP is read",
+      "tree": "<p:pic><p:nvPicPr><p:cNvPr id='3' name='img'></p:cNvPr><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed='rId9'/><a:srcRect l='5556' t='0' r='5556' b='0'/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom></p:spPr></p:pic>",
+      "rels": [
+        {
+          "id": "rId9",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image",
+          "target": "../media/image1.png"
+        }
+      ],
+      "media": {
+        "image1.png": "UklGRhYAAABXRUJQVlA4WAoAAAAAAAAAJwAAEwAA"
+      },
+      "expect": {
+        "has": [
+          {
+            "fit": "cover"
+          }
+        ]
+      }
+    },
+    {
+      "name": "picture: the size of a BMP is read",
+      "tree": "<p:pic><p:nvPicPr><p:cNvPr id='3' name='img'></p:cNvPr><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed='rId9'/><a:srcRect l='5556' t='0' r='5556' b='0'/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x='914400' y='514350'/><a:ext cx='1828800' cy='1028700'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom></p:spPr></p:pic>",
+      "rels": [
+        {
+          "id": "rId9",
+          "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image",
+          "target": "../media/image1.png"
+        }
+      ],
+      "media": {
+        "image1.png": "Qk1OAAAAAAAAADYAAAAoAAAAKAAAAOz///8BABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "expect": {
+        "has": [
+          {
+            "fit": "cover"
+          }
+        ]
+      }
     }
   ]
 }

@@ -70,6 +70,7 @@ from ..archive.part_xml import is_refused, parse_xml_or_none
 from ..archive.source_archive import DEFAULTS as SOURCE_ARCHIVE_DEFAULTS, SourceArchive
 from ..exceptions import ArchiveRefused
 from ..helpers import emu as Emu
+from ..helpers.image_fit import cover_rect, image_size, same_shape
 from ..util import php_float
 from .group_placement import place_in_groups
 
@@ -309,6 +310,43 @@ def _angle(xfrm: _Node | None) -> int:
     """An ``<a:xfrm>``'s rotation in 60000ths of a degree; 0 when absent or not an angle."""
     rot = _at(xfrm, "rot") or ""
     return int(rot) if re.fullmatch(r"-?[0-9]{1,9}", rot) else 0
+
+
+def _picture_fit(src_rect: _Node | None, box: dict[str, int], size: tuple[int, int] | None) -> dict[str, Any]:
+    """How a picture sits in its box, read from the crop and the proportions,
+    because the file states neither word. Mirrors PHP ``PptxReader::pictureFit``.
+
+    * a crop the writer would make for ``cover`` is ``cover``
+    * any other crop is stated as ``crop``, on a ``fill``
+    * no crop, in a box with the picture's own proportions: ``contain``
+    * no crop, in any other box: stretched, so ``fill``
+
+    A picture whose size cannot be read reads as ``fill``, which is what the
+    file does with it. A crop that reaches outside the picture (PowerPoint's way
+    of leaving a margin) or leaves nothing of it has no equivalent here and
+    reads as ``contain``, without a crop.
+    """
+    inset: dict[str, int] = {}
+    for side in ("l", "t", "r", "b"):
+        value = _at(src_rect, side)
+        value = "0" if value is None else value
+        if not re.fullmatch(r"[0-9]{1,6}", value):
+            return {"fit": "contain"}
+        inset[side] = int(value)
+    box_w = max(1, box["cx"])
+    box_h = max(1, box["cy"])
+    if _at(src_rect, "l") is not None and size is not None and inset == cover_rect(box_w, box_h, *size):
+        return {"fit": "cover"}
+    if sum(inset.values()) == 0:
+        return {"fit": "contain" if size is not None and same_shape(box_w, box_h, *size) else "fill"}
+    w = 100000 - inset["l"] - inset["r"]
+    h = 100000 - inset["t"] - inset["b"]
+    if w <= 0 or h <= 0:
+        return {"fit": "contain"}
+    return {
+        "fit": "fill",
+        "crop": {"x": inset["l"] / 100000, "y": inset["t"] / 100000, "w": w / 100000, "h": h / 100000},
+    }
 
 
 def _group_space(group: _Node) -> dict[str, Any]:
@@ -947,13 +985,17 @@ class PptxReader:
             return None
 
         src = ""
+        size: tuple[int, int] | None = None
         blip = _descendant(pic, "blip")
         if blip is not None:
             rid = _at(blip, "embed") or ""
             if rid != "" and rid in self._current_slide_rels:
-                data_uri = self._read_media_as_data_uri(self._current_slide_rels[rid]["target"])
+                target = self._current_slide_rels[rid]["target"]
+                data_uri = self._read_media_as_data_uri(target)
                 if data_uri is not None:
                     src = data_uri
+                    size = image_size(self._parts[target])
+        alt = _at(_el(_el(pic, "nvPicPr"), "cNvPr"), "descr") or ""
 
         c_nv_pr = _descendant(pic, "cNvPr")
 
@@ -963,7 +1005,8 @@ class PptxReader:
             "type": "image",
             **self._geometry(box),
             "src": src,
-            "fit": "contain",
+            **_picture_fit(_el(_el(pic, "blipFill"), "srcRect"), box, size),
+            **({"alt": alt} if alt != "" else {}),
         }
 
     def _parse_graphic_frame(self, gf: _Node) -> dict[str, Any] | None:

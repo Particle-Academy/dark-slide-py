@@ -54,6 +54,7 @@ from ..helpers import syntax_highlighter as SyntaxHighlighter
 from ..helpers import xml as Xml
 from ..helpers.chart_translator import ChartSpec, translate as translate_chart
 from ..helpers.emu import php_round
+from ..helpers.image_fit import cover_rect, image_mime, image_size, same_shape
 from ..table import composites, table_resolver
 from ..text import box_decoration
 from ..schema.schema import Schema
@@ -1356,7 +1357,8 @@ class PptxWriter:
         if explicit_crop is not None:
             src_rect = explicit_crop
         elif fit == "cover" and img_w > 0 and img_h > 0:
-            src_rect = self._cover_src_rect(box_w, box_h, img_w, img_h)
+            cover = cover_rect(box_w, box_h, img_w, img_h)
+            src_rect = f'<a:srcRect l="{cover["l"]}" t="{cover["t"]}" r="{cover["r"]}" b="{cover["b"]}"/>'
         elif fit in ("contain", "scale-down") and img_w > 0 and img_h > 0:
             off_x, off_y, ext_w, ext_h = self._contained_rect(
                 box_x, box_y, box_w, box_h, img_w, img_h
@@ -1405,27 +1407,17 @@ class PptxWriter:
 
         return f'<a:srcRect l="{left}" t="{top}" r="{right}" b="{bottom}"/>'
 
-    def _cover_src_rect(self, box_w: int, box_h: int, img_w: int, img_h: int) -> str:
-        """Centre-crop insets so the image fills the box without distortion."""
-        box_aspect = box_w / box_h
-        img_aspect = img_w / img_h
-        left = top = right = bottom = 0
-
-        if img_aspect > box_aspect:
-            visible = box_aspect / img_aspect
-            inset = int(php_round((1 - visible) / 2 * 100000))
-            left = right = inset
-        elif img_aspect < box_aspect:
-            visible = img_aspect / box_aspect
-            inset = int(php_round((1 - visible) / 2 * 100000))
-            top = bottom = inset
-
-        return f'<a:srcRect l="{left}" t="{top}" r="{right}" b="{bottom}"/>'
-
     def _contained_rect(
         self, box_x: int, box_y: int, box_w: int, box_h: int, img_w: int, img_h: int
     ) -> tuple[int, int, int, int]:
-        """Letterbox: scale to fit, then centre inside the box."""
+        """Letterbox: scale to fit, then centre inside the box.
+
+        A box that already has the image's proportions is kept exactly, so
+        reading a letterboxed image and writing it again does not move it by
+        the rounding.
+        """
+        if same_shape(box_w, box_h, img_w, img_h):
+            return (box_x, box_y, box_w, box_h)
         scale = min(box_w / img_w, box_h / img_h)
         ext_w = max(1, int(php_round(img_w * scale)))
         ext_h = max(1, int(php_round(img_h * scale)))
@@ -2594,92 +2586,6 @@ def _zip(files: list[tuple[str, bytes]]) -> bytes:
             info.create_system = 0
             archive.writestr(info, payload)
     return buffer.getvalue()
-
-
-def image_size(payload: bytes) -> tuple[int, int] | None:
-    """Intrinsic pixel dimensions from a PNG / GIF / JPEG / WebP / BMP header.
-
-    Stands in for PHP's ``getimagesizefromstring``, which the writer uses for
-    ``fit: cover`` and ``fit: contain``. Hand-rolled on purpose — see the
-    package's AGENTS.md on why an imaging dependency is not an option here.
-
-    Covers more than the Node port (PNG/GIF/JPEG only): PHP also reads WebP and
-    BMP, so a WebP with ``fit: cover`` gets a real centre-crop in PHP and a
-    stretched fill in Node. Following PHP is the ruling for this trio.
-    """
-    n = len(payload)
-
-    # PNG: IHDR width/height at offset 16, big-endian.
-    if n >= 24 and payload[0:4] == b"\x89PNG":
-        return (
-            int.from_bytes(payload[16:20], "big"),
-            int.from_bytes(payload[20:24], "big"),
-        )
-
-    # GIF: logical screen descriptor at offset 6, little-endian.
-    if n >= 10 and payload[0:3] == b"GIF":
-        return (
-            int.from_bytes(payload[6:8], "little"),
-            int.from_bytes(payload[8:10], "little"),
-        )
-
-    # JPEG: walk the marker chain to a start-of-frame.
-    if n >= 4 and payload[0] == 0xFF and payload[1] == 0xD8:
-        i = 2
-        while i + 9 < n:
-            if payload[i] != 0xFF:
-                i += 1
-                continue
-            marker = payload[i + 1]
-            if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
-                height = int.from_bytes(payload[i + 5 : i + 7], "big")
-                width = int.from_bytes(payload[i + 7 : i + 9], "big")
-                return (width, height)
-            length = int.from_bytes(payload[i + 2 : i + 4], "big")
-            i += 2 + length
-        return None
-
-    # WebP: three container flavours, each stating the size differently.
-    if n >= 30 and payload[0:4] == b"RIFF" and payload[8:12] == b"WEBP":
-        fourcc = payload[12:16]
-        if fourcc == b"VP8 " and n >= 30:
-            return (
-                int.from_bytes(payload[26:28], "little") & 0x3FFF,
-                int.from_bytes(payload[28:30], "little") & 0x3FFF,
-            )
-        if fourcc == b"VP8L" and n >= 25:
-            bits = int.from_bytes(payload[21:25], "little")
-            return ((bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1)
-        if fourcc == b"VP8X" and n >= 30:
-            return (
-                int.from_bytes(payload[24:27], "little") + 1,
-                int.from_bytes(payload[27:30], "little") + 1,
-            )
-        return None
-
-    # BMP: BITMAPINFOHEADER, signed 32-bit little-endian.
-    if n >= 26 and payload[0:2] == b"BM":
-        return (
-            int.from_bytes(payload[18:22], "little", signed=True),
-            abs(int.from_bytes(payload[22:26], "little", signed=True)),
-        )
-
-    return None
-
-
-def image_mime(payload: bytes) -> str | None:
-    """The MIME type :func:`image_size` would recognise, or None."""
-    if payload[0:4] == b"\x89PNG":
-        return "image/png"
-    if payload[0:3] == b"GIF":
-        return "image/gif"
-    if payload[0:2] == b"\xff\xd8":
-        return "image/jpeg"
-    if payload[0:4] == b"RIFF" and payload[8:12] == b"WEBP":
-        return "image/webp"
-    if payload[0:2] == b"BM":
-        return "image/bmp"
-    return None
 
 
 def _non_negative(spec: Any) -> bool:

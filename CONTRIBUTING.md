@@ -211,7 +211,6 @@ three-way split. The live ones, all with tests:
 | `chart.mode` default | `"png"` — a pre-rendered `data:` image wins over a translatable `option` | always tries native translation first |
 | `{"id": null}` in the validator | no error (`isset()` is false for null) | flagged as a type error |
 | non-base64 `data:` URIs | percent-decoded to **bytes** | re-encoded as UTF-8, corrupting binary |
-| intrinsic size of a WebP / BMP | read, so `fit: cover` crops correctly | unread, so it stretches |
 
 **A row left this table on 2026-10-07** — `option.categories` with no `xAxis`.
 It was recorded as *"a shared wart, pinned"* with Node marked `same`, and **that
