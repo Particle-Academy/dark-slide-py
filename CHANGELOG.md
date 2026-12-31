@@ -11,6 +11,10 @@ number cannot make a promise the 0.x range does not allow it to keep.
 
 ## [Unreleased]
 
+### Changed
+
+- Shared notes and chart parts are parsed once per read. Archive limits and each slide's chart colours are unchanged. **Consumer action:** none.
+
 ## [0.18.0] - 2026-12-31
 
 ### Security

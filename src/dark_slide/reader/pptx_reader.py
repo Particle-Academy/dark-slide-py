@@ -345,6 +345,23 @@ def _group_space(group: _Node) -> dict[str, Any]:
     return space
 
 
+def _copy_tree(source: _Node) -> _Node:
+    """Resolve a chart on a fresh tree for each slide, without recursive copying."""
+    def copy(node: _Node) -> _Node:
+        result = _Node(node.name, dict(node.attrs), node.text)
+        result.tails = list(node.tails)
+        return result
+    root = copy(source)
+    pending = [(source, root)]
+    while pending:
+        original, result = pending.pop()
+        for child in original.children:
+            next_child = copy(child)
+            result.children.append(next_child)
+            pending.append((child, next_child))
+    return root
+
+
 class PptxReader:
     """Read a ``.pptx`` back into the deck schema."""
 
@@ -364,6 +381,9 @@ class PptxReader:
         self._shared_themes: dict[str | None, ThemeColors] = {}
         self._shared_maps: dict[str | None, dict[str, str]] = {}
         self._layout_names: dict[str | None, str] = {}
+        #: Parsed once per read; charts stay unresolved until copied for a slide.
+        self._notes_parts: dict[str, str] = {}
+        self._chart_parts: dict[str, _Node | None] = {}
         #: What this read keeps to: :mod:`dark_slide.limits`.
         self._limits = limits_from(None)
         #: What is left of ``maxCodeCharacters`` and ``maxBlankChartPoints``.
@@ -415,7 +435,7 @@ class PptxReader:
         self._slide_number = 0
         self._slide_fallback_ids = 0
         self._budget = {"code": self._limits["maxCodeCharacters"], "points": self._limits["maxBlankChartPoints"]}
-        for known in (self._layout_colors, self._shared_rels, self._shared_themes, self._shared_maps, self._layout_names):
+        for known in (self._layout_colors, self._shared_rels, self._shared_themes, self._shared_maps, self._layout_names, self._notes_parts, self._chart_parts):
             known.clear()  # type: ignore[attr-defined]
 
         # The bounded archive guard (PHP / Node SourceArchive): bombs, unsafe
@@ -428,17 +448,21 @@ class PptxReader:
         source_kind = office_template.kind(archive)
         self._parts = {name: archive.raw(name) or b"" for name in archive.names()}
         self._archive = archive
-        deck = self._extract()
-        # Stamped HERE rather than inside _extract() because _extract() has early
-        # returns for a malformed package, and an id that some return paths skip
-        # is worse than one that is wrong.
-        deck["id"] = "imported-" + self._content_digest(deck)
-        # After the digest, deliberately: a .potx and its .pptx twin hold the
-        # same content and so read to the same id. sourceKind says what the
-        # PACKAGE was declared as, which is not content.
-        if source_kind == office_template.TEMPLATE:
-            deck["sourceKind"] = office_template.TEMPLATE
-        return deck
+        try:
+            deck = self._extract()
+            # Stamped HERE rather than inside _extract() because _extract() has early
+            # returns for a malformed package, and an id that some return paths skip
+            # is worse than one that is wrong.
+            deck["id"] = "imported-" + self._content_digest(deck)
+            # After the digest, deliberately: a .potx and its .pptx twin hold the
+            # same content and so read to the same id. sourceKind says what the
+            # PACKAGE was declared as, which is not content.
+            if source_kind == office_template.TEMPLATE:
+                deck["sourceKind"] = office_template.TEMPLATE
+            return deck
+        finally:
+            self._notes_parts.clear()
+            self._chart_parts.clear()
 
     def _content_digest(self, deck: dict[str, Any]) -> str:
         """The deck id: CRC-32 over a canonical encoding of the DECK.
@@ -709,10 +733,14 @@ class PptxReader:
             return None
         for r in _descendants(root, "Relationship"):
             if (_at(r, "Type") or "").endswith("/notesSlide"):
-                notes_xml = self._get_part(self._resolve_rel_target(folder, _at(r, "Target") or ""), again=True)
+                target = self._resolve_rel_target(folder, _at(r, "Target") or "")
+                # Charge each reference even when the parsed content is already known.
+                notes_xml = self._get_part(target, again=True)
                 if notes_xml is None:
                     return None
-                return self._parse_notes_text(notes_xml)
+                if target not in self._notes_parts:
+                    self._notes_parts[target] = self._parse_notes_text(notes_xml)
+                return self._notes_parts[target]
         return None
 
     def _parse_notes_text(self, xml: bytes) -> str:
@@ -1112,7 +1140,10 @@ class PptxReader:
         rid = (_at(ref, "id") or "") if ref is not None else ""
         target = self._current_slide_rels.get(rid, {}).get("target")
         xml = self._get_part(target, again=True) if target is not None else None
-        root = _parse_xml(xml) if xml is not None else None
+        if xml is not None and target not in self._chart_parts:
+            self._chart_parts[target] = _parse_xml(xml)
+        pristine = self._chart_parts.get(target) if target is not None else None
+        root = _copy_tree(pristine) if pristine is not None else None
         if root is None:
             return None
 
