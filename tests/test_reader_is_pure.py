@@ -177,6 +177,24 @@ def test_one_reader_instance_carries_no_state_between_files() -> None:
     assert reader.from_bytes(NAMELESS) == fresh
 
 
+def test_a_second_file_is_read_in_its_own_themes_colours() -> None:
+    def themed(accent: str) -> bytes:
+        out = io.BytesIO()
+        with zipfile.ZipFile(io.BytesIO(BYTES)) as source, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as target:
+            for name in source.namelist():
+                data = source.read(name)
+                if name == "ppt/slides/slide1.xml":
+                    data = data.replace(b'<a:srgbClr val="0F172A"/>', b'<a:schemeClr val="accent1"/>')
+                if name == "ppt/theme/theme1.xml":
+                    data = re.sub(rb"<a:accent1>.*?</a:accent1>", f'<a:accent1><a:srgbClr val="{accent}"/></a:accent1>'.encode(), data, flags=re.S)
+                target.writestr(name, data)
+        return out.getvalue()
+
+    reader = PptxReader()
+    assert "#123456" in json.dumps(reader.from_bytes(themed("123456"))["slides"])
+    assert reader.from_bytes(themed("654321")) == PptxReader().from_bytes(themed("654321"))
+
+
 def test_two_different_decks_get_two_different_ids() -> None:
     # The clock id's other half: ``time.time()`` does not only move, it also
     # COLLIDES. Every deck imported in the same second shared one id, so a store

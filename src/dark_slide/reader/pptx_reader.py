@@ -357,6 +357,13 @@ class PptxReader:
         self._color_map: dict[str, str] = {}
         #: The same by layout part, so each master and theme is read once.
         self._layout_colors: dict[str | None, tuple[ThemeColors, dict[str, str]]] = {}
+        #: What else is read once however many slides or layouts name the part: the
+        #: relationships of layouts and masters, the themes' colours, the masters'
+        #: colour maps, and the names of the layouts.
+        self._shared_rels: dict[str, dict[str, dict[str, Any]]] = {}
+        self._shared_themes: dict[str | None, ThemeColors] = {}
+        self._shared_maps: dict[str | None, dict[str, str]] = {}
+        self._layout_names: dict[str | None, str] = {}
         #: What this read keeps to: :mod:`dark_slide.limits`.
         self._limits = limits_from(None)
         #: What is left of ``maxCodeCharacters`` and ``maxBlankChartPoints``.
@@ -408,6 +415,8 @@ class PptxReader:
         self._slide_number = 0
         self._slide_fallback_ids = 0
         self._budget = {"code": self._limits["maxCodeCharacters"], "points": self._limits["maxBlankChartPoints"]}
+        for known in (self._layout_colors, self._shared_rels, self._shared_themes, self._shared_maps, self._layout_names):
+            known.clear()  # type: ignore[attr-defined]
 
         # The bounded archive guard (PHP / Node SourceArchive): bombs, unsafe
         # names, forged sizes and corrupt records are refused with
@@ -468,8 +477,8 @@ class PptxReader:
 
         return unescape(raw_attribute(xml, "ds:monoFont", "typeface") or "")
 
-    def _get_part(self, name: str) -> bytes | None:
-        return None if self._archive is None else self._archive.read(name)
+    def _get_part(self, name: str, again: bool = False) -> bytes | None:
+        return None if self._archive is None else self._archive.read(name, again)
 
     def _readable_text(self, name: str) -> str | None:
         """A part read with patterns rather than parsed, which the gate still has to pass."""
@@ -639,9 +648,12 @@ class PptxReader:
         Any other is ``blank``, because a layout of another program places things,
         and ours do not. Mirrors PHP ``PptxReader::layoutName``.
         """
-        root = self._tree(_related(self._current_slide_rels, "/slideLayout"))
-        name, kind = _LAYOUTS.get(_attr(_el(root, "cSld"), "name"), ("blank", ""))
-        return name if kind == _attr(root, "type") else "blank"
+        layout = _related(self._current_slide_rels, "/slideLayout")
+        if layout not in self._layout_names:
+            root = self._tree(layout)
+            name, kind = _LAYOUTS.get(_attr(_el(root, "cSld"), "name"), ("blank", ""))
+            self._layout_names[layout] = name if kind == _attr(root, "type") else "blank"
+        return self._layout_names[layout]
 
     def _colors_of_layout(self) -> tuple[ThemeColors, dict[str, str]]:
         """What colour names mean on a slide with the current one's layout.
@@ -654,17 +666,20 @@ class PptxReader:
             master = _related(self._rels_of(layout), "/slideMaster")
             theme = _related(self._rels_of(master), "/theme")
             own = _map_override(self._tree(layout))
-            self._layout_colors[layout] = (
-                ThemeColors(self._tree(theme)),
-                color_map(own if own is not None else _el(self._tree(master), "clrMap")),
-            )
+            if theme not in self._shared_themes:
+                self._shared_themes[theme] = ThemeColors(self._tree(theme))
+            if own is None and master not in self._shared_maps:
+                self._shared_maps[master] = color_map(_el(self._tree(master), "clrMap"))
+            self._layout_colors[layout] = (self._shared_themes[theme], color_map(own) if own is not None else self._shared_maps[master])
         return self._layout_colors[layout]
 
     def _rels_of(self, part: str | None) -> dict[str, dict[str, Any]]:
         if part is None:
             return {}
-        folder = _dirname(part)
-        return self._parse_rels(self._get_part(folder + "/_rels/" + _basename(part) + ".rels") or b"", folder)
+        if part not in self._shared_rels:
+            folder = _dirname(part)
+            self._shared_rels[part] = self._parse_rels(self._get_part(folder + "/_rels/" + _basename(part) + ".rels") or b"", folder)
+        return self._shared_rels[part]
 
     def _tree(self, part: str | None) -> _Node | None:
         xml = self._get_part(part) if part is not None else None
@@ -694,7 +709,7 @@ class PptxReader:
             return None
         for r in _descendants(root, "Relationship"):
             if (_at(r, "Type") or "").endswith("/notesSlide"):
-                notes_xml = self._get_part(self._resolve_rel_target(folder, _at(r, "Target") or ""))
+                notes_xml = self._get_part(self._resolve_rel_target(folder, _at(r, "Target") or ""), again=True)
                 if notes_xml is None:
                     return None
                 return self._parse_notes_text(notes_xml)
@@ -1096,7 +1111,7 @@ class PptxReader:
         ref = _descendant(gf, "chart")
         rid = (_at(ref, "id") or "") if ref is not None else ""
         target = self._current_slide_rels.get(rid, {}).get("target")
-        xml = self._get_part(target) if target is not None else None
+        xml = self._get_part(target, again=True) if target is not None else None
         root = _parse_xml(xml) if xml is not None else None
         if root is None:
             return None

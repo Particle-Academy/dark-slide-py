@@ -21,6 +21,17 @@ number cannot make a promise the 0.x range does not allow it to keep.
   from Office, LibreOffice and this package are far below the limit and read as before.
   **Consumer action:** none. If a file you trust is refused, raise the limit:
   `dark_slide.read(data, {"limits": {"maxAttributes": 1000}})`. `convert_template()` takes it too.
+- **BREAKING: a file with more than 250 million namespace lookups is refused** the same way, with the limit
+  `maxNamespaceLookups`: the declarations in scope, added up over the elements and attributes of the file.
+  Files from Office, LibreOffice and this package are far below it.
+  A layout, a master and a theme are parsed once however many slides use them.
+  **Consumer action:** none. If a file you trust is refused, raise the limit:
+  `dark_slide.read(data, {"limits": {"maxNamespaceLookups": 1_000_000_000}})`, wherever `maxAttributes` goes.
+
+### Fixed
+
+- **A `PptxReader` that reads a second file no longer takes colours from the first.** Nothing to do. `read()`
+  uses a new reader each time and was never affected.
 
 ## [0.16.0] - 2026-12-30
 
