@@ -11,6 +11,17 @@ number cannot make a promise the 0.x range does not allow it to keep.
 
 ## [Unreleased]
 
+### Security
+
+- **BREAKING: a file with more than 256 attributes on one XML element is refused** with `ArchiveRefused`:
+  `reason` is `archive_limit`, and the new `limit`, `max` and `actual`, and the message, name the limit
+  `maxAttributes`, its value and what the file needs. This package reads such a file quickly, but not every
+  reader does, and the PHP, Node and Python packages give one file one answer. A part in an encoding that
+  these files do not use (UTF-7 or EBCDIC, say) is refused too, with the reason `archive_unsupported`. Files
+  from Office, LibreOffice and this package are far below the limit and read as before.
+  **Consumer action:** none. If a file you trust is refused, raise the limit:
+  `dark_slide.read(data, {"limits": {"maxAttributes": 1000}})`. `convert_template()` takes it too.
+
 ## [0.16.0] - 2026-12-30
 
 ### Added

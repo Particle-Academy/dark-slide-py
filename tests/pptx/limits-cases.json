@@ -120,7 +120,8 @@
     "maxEntries": 2,
     "maxPartBytes": 100,
     "maxExpandedBytes": 100,
-    "maxCompressionRatio": 1
+    "maxCompressionRatio": 1,
+    "maxAttributes": 1
   },
   "refused": [
     {
@@ -151,6 +152,7 @@
     "maxPartBytes": 67108864,
     "maxExpandedBytes": 268435456,
     "maxCompressionRatio": 1000,
+    "maxAttributes": 256,
     "maxGroupDepth": 32,
     "maxLinkLength": 8192,
     "maxCodeCharacters": 500000,

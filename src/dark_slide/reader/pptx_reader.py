@@ -369,6 +369,8 @@ class PptxReader:
         #: sniff below is the only signal available.
         self._mono_typeface = ""
         self._parts: dict[str, bytes] = {}
+        #: The same parts; one that is parsed comes from here, which checks it.
+        self._archive: SourceArchive | None = None
         #: The slide size from ``<p:sldSz>``, so geometry comes back as fractions
         #: of THIS slide. Every conversion used to assume 16:9 at 10in, which read
         #: a 4:3 deck's positions back wrong.
@@ -415,7 +417,8 @@ class PptxReader:
         # Classified next: a .potm or a cross-family declaration is refused
         # before any part is parsed.
         source_kind = office_template.kind(archive)
-        self._parts = {name: archive.read(name) or b"" for name in archive.names()}
+        self._parts = {name: archive.raw(name) or b"" for name in archive.names()}
+        self._archive = archive
         deck = self._extract()
         # Stamped HERE rather than inside _extract() because _extract() has early
         # returns for a malformed package, and an id that some return paths skip
@@ -466,11 +469,11 @@ class PptxReader:
         return unescape(raw_attribute(xml, "ds:monoFont", "typeface") or "")
 
     def _get_part(self, name: str) -> bytes | None:
-        return self._parts.get(name)
+        return None if self._archive is None else self._archive.read(name)
 
     def _readable_text(self, name: str) -> str | None:
         """A part read with patterns rather than parsed, which the gate still has to pass."""
-        payload = self._parts.get(name)
+        payload = self._get_part(name)
         if payload is None or is_refused(payload):
             return None
         return payload.decode("utf-8", "replace")
