@@ -67,10 +67,12 @@ payload = dark_slide.to_bytes(result["schema"])
   a wipe alike: `left` = from the left edge, `right` = from the right edge,
   `up` = from the bottom edge moving up, `down` = from the top edge moving down.
 - **Geometry is `0..1` fractions of the slide**, never pixels or EMU.
-- **`allow_http_images` defaults to `False`.** `data:` URIs, `file://` and
-  local paths work; an `http(s)` image needs the write option, because fetching
-  a URL named inside a document is an SSRF surface. Without it the image is a
-  placeholder.
+- **A picture works as a `data:` URI. Anything else needs a write option.**
+  `allow_local_images` takes the folder your pictures are in (or a list of
+  folders); `True` allows any local picture and is only for decks your own code
+  writes. `allow_http_images` allows web addresses. Both are `False` by default,
+  and the image is then a placeholder. Never let the model or a user choose
+  either one.
 - **Embedded fonts come through write options**
   (`{"fonts": {typeface: {variant: path | bytes}}}`), never through the deck.
   Refusals are raised together as `FontEmbeddingException` before anything is

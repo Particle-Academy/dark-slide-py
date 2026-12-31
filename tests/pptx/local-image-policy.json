@@ -1,0 +1,152 @@
+{
+  "pictures": {
+    "red": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC",
+    "blue": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYPgPAAEDAQAIicLsAAAAAElFTkSuQmCC"
+  },
+  "cases": [
+    {
+      "id": "default-absolute",
+      "src": "@allowed/red.png",
+      "scope": "omitted",
+      "picture": null
+    },
+    {
+      "id": "default-file-url",
+      "src": "file://@allowed/red.png",
+      "scope": "omitted",
+      "picture": null
+    },
+    {
+      "id": "default-relative",
+      "src": "red.png",
+      "scope": "omitted",
+      "picture": null
+    },
+    {
+      "id": "false-absolute",
+      "src": "@allowed/red.png",
+      "scope": false,
+      "picture": null
+    },
+    {
+      "id": "false-parent",
+      "src": "../allowed/red.png",
+      "scope": false,
+      "picture": null
+    },
+    {
+      "id": "empty-folders",
+      "src": "@allowed/red.png",
+      "scope": [],
+      "picture": null
+    },
+    {
+      "id": "trusted-absolute",
+      "src": "@allowed/red.png",
+      "scope": true,
+      "picture": "red"
+    },
+    {
+      "id": "trusted-file-url",
+      "src": "file://@allowed/red.png",
+      "scope": true,
+      "picture": "red"
+    },
+    {
+      "id": "trusted-relative",
+      "src": "red.png",
+      "scope": true,
+      "picture": "blue"
+    },
+    {
+      "id": "folder-absolute",
+      "src": "@allowed/red.png",
+      "scope": "@allowed",
+      "picture": "red"
+    },
+    {
+      "id": "folder-file-url",
+      "src": "file://@allowed/red.png",
+      "scope": "@allowed",
+      "picture": "red"
+    },
+    {
+      "id": "folder-relative-first-root",
+      "src": "red.png",
+      "scope": "@allowed",
+      "picture": "red"
+    },
+    {
+      "id": "folder-parent-inside",
+      "src": "nested/../red.png",
+      "scope": "@allowed",
+      "picture": "red"
+    },
+    {
+      "id": "folder-parent-escape",
+      "src": "../outside/blue.png",
+      "scope": "@allowed",
+      "picture": null
+    },
+    {
+      "id": "folder-absolute-escape",
+      "src": "@outside/blue.png",
+      "scope": "@allowed",
+      "picture": null
+    },
+    {
+      "id": "folder-file-url-escape",
+      "src": "file://@outside/blue.png",
+      "scope": "@allowed",
+      "picture": null
+    },
+    {
+      "id": "folder-sibling-prefix",
+      "src": "@allowed-too/blue.png",
+      "scope": "@allowed",
+      "picture": null
+    },
+    {
+      "id": "folders-absolute-second-root",
+      "src": "@outside/blue.png",
+      "scope": [
+        "@allowed",
+        "@outside"
+      ],
+      "picture": "blue"
+    },
+    {
+      "id": "folders-relative-never-second-root",
+      "src": "blue.png",
+      "scope": [
+        "@allowed",
+        "@outside"
+      ],
+      "picture": null
+    },
+    {
+      "id": "trusted-nonpicture",
+      "src": "@allowed/marker.png",
+      "scope": true,
+      "picture": null
+    },
+    {
+      "id": "folder-nonpicture",
+      "src": "marker.png",
+      "scope": "@allowed",
+      "picture": null
+    },
+    {
+      "id": "trusted-directory",
+      "src": "@allowed",
+      "scope": true,
+      "picture": null
+    },
+    {
+      "id": "folder-missing",
+      "src": "missing.png",
+      "scope": "@allowed",
+      "picture": null
+    }
+  ]
+}

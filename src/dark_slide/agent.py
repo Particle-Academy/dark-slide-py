@@ -87,6 +87,7 @@ def _make_writer(options: dict[str, Any] | None) -> PptxWriter:
     return PptxWriter(
         temp_dir=opts.get("temp_dir"),
         allow_http_images=bool(opts.get("allow_http_images", False)),
+        allow_local_images=opts.get("allow_local_images", False),
         fonts=EmbeddedFonts.from_options(fonts) if isinstance(fonts, (dict, list)) and len(fonts) > 0 else None,
         max_link_length=limits_from(opts)["maxLinkLength"],
     )
@@ -130,7 +131,9 @@ def to_bytes(deck: Any, options: dict[str, Any] | None = None) -> bytes:
     """The ``.pptx`` bytes for a deck. No temp file, no disk.
 
     Options: ``temp_dir`` (accepted for signature parity; unused, since the
-    archive is built in memory), ``allow_http_images`` (default ``False``) and
+    archive is built in memory), ``allow_http_images`` (default ``False``),
+    ``allow_local_images`` (default ``False``; ``True``, a folder or a list of
+    folders lets the deck's pictures come from local files) and
     ``limits``, of which ``maxLinkLength`` applies here: a longer ``href`` is
     left out.
     """

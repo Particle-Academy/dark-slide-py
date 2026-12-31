@@ -11,8 +11,19 @@ number cannot make a promise the 0.x range does not allow it to keep.
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-31
+
 ### Security
 
+- **BREAKING: a picture in a deck no longer opens a local file unless your app allows it.** Until now the
+  writer read any path or `file://` address a deck named, whatever kind of file it was, and put its contents
+  in the presentation. Anybody who could send you a deck could read files your program can read.
+  **Update now if a user, a model or another program writes any part of your decks.** All earlier versions
+  are affected.
+  **Consumer action:** pictures sent as `data:` URIs need nothing. If your decks name local pictures, say
+  where they are: `to_bytes(deck, {"allow_local_images": "/srv/app/pictures"})`, or a list of folders.
+  `True` allows any local picture and is only for decks your own code writes. Only PNG, JPEG, GIF, WebP and
+  SVG files are embedded, known by their contents and not by their name.
 - The shared guide clarifies input handling at the host boundary. Continue
   passing bytes for uploaded contents; this package's typed readers keep their
   existing behavior, with no new source option or runtime change.

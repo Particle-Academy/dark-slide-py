@@ -152,11 +152,14 @@ anywhere else. Don't replace this with a search of the bytes:
   unexercised the same way. It is produced with LibreOffice; regenerate it with
   the command in the purity suite's docblock.
 
-### 5. `allow_http_images` defaults to `False`, and stays that way
+### 5. A deck opens no address by itself, and stays that way
 
-Fetching a URL named inside a document is an SSRF surface. `data:` URIs,
-`file://` and local paths work unconditionally; `http(s)` needs
-`{"allow_http_images": True}` from the caller. The `imageFallback` fixture
+A deck is hostile input. Only `data:` URIs work unconditionally. A local file
+needs `allow_local_images` and `http(s)` needs `{"allow_http_images": True}`,
+both from the caller. Local files go through `helpers/local_images.py` and
+nowhere else: it follows links before it judges the folder, refuses names on
+other computers, embeds only bytes that are a picture, and gives one answer for
+"not allowed", "not there" and "not a picture". The `imageFallback` fixture
 asserts the default emits an `[image: …]` placeholder and makes no request.
 
 ### 6. Determinism is required, so the clock is an INPUT

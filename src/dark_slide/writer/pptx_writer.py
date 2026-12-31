@@ -56,11 +56,13 @@ from ..helpers.chart_translator import ChartSpec, translate as translate_chart
 from ..helpers.emu import php_round
 from ..helpers.image_fit import cover_rect, image_mime, image_size, same_shape
 from ..helpers.link import is_allowed_link
+from ..helpers.local_images import LocalImages
 from ..limits import CONTENT as LIMITS
 from ..reader.code_block import CODE_EXT_URI
 from ..table import composites, table_resolver
 from ..text import box_decoration
 from ..schema.schema import Schema
+from ..schema.types import LocalImagesOption
 from ..util import (
     is_numeric,
     is_plain_object,
@@ -165,6 +167,7 @@ class PptxWriter:
         allow_http_images: bool = False,
         fonts: EmbeddedFonts | None = None,
         max_link_length: int = LIMITS["maxLinkLength"],
+        allow_local_images: LocalImagesOption = False,
     ) -> None:
         #: Kept for signature parity with the peers. This port assembles the
         #: archive in memory, so nothing is ever written here.
@@ -172,6 +175,8 @@ class PptxWriter:
         #: OFF by default. Fetching a remote URL from inside a document writer
         #: is an SSRF surface, so it is a decision the caller makes explicitly.
         self.allow_http_images = allow_http_images
+        #: OFF by default too: a deck's own text must not open files here.
+        self.local_images = LocalImages(allow_local_images)
         #: Fonts the host asked to embed, already validated and EOT-wrapped.
         #: ``None`` writes no font parts and changes no bytes.
         self.fonts = fonts
@@ -2424,24 +2429,10 @@ class PptxWriter:
                 payload_bytes = urllib.parse.unquote_to_bytes(payload.replace("+", " "))
             return {"bytes": payload_bytes, "mime": mime}
 
-        # file:// URL — read from disk.
-        if src.startswith("file://"):
-            path = src[7:]
-            if not os.path.isfile(path):
-                return None
-            try:
-                with open(path, "rb") as handle:
-                    return {"bytes": handle.read(), "mime": self._guess_mime_from_path(path)}
-            except OSError:
-                return None
-
-        # A local path with no scheme.
-        if "://" not in src and os.path.isfile(src):
-            try:
-                with open(src, "rb") as handle:
-                    return {"bytes": handle.read(), "mime": self._guess_mime_from_path(src)}
-            except OSError:
-                return None
+        # A local file, when the app allows it.
+        local = self.local_images.load(src)
+        if local is not None:
+            return local
 
         # http(s) — only with explicit opt-in. Fetching a URL named in a
         # document is a security boundary (SSRF), so the default is a

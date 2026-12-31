@@ -15,6 +15,8 @@ write by hand and they do not exist at runtime. Mirrors
 
 from __future__ import annotations
 
+import os
+from collections.abc import Sequence
 from typing import Any, Literal, TypedDict
 
 __all__ = [
@@ -182,6 +184,11 @@ class WriteResult(TypedDict):
     slides: int
 
 
+#: ``False``, ``True``, a folder, or a list of folders.
+LocalImagesOption = bool | str | os.PathLike[str] | Sequence[str | os.PathLike[str]]
+
+
 class WriteOptions(TypedDict, total=False):
     temp_dir: str | None
     allow_http_images: bool
+    allow_local_images: LocalImagesOption

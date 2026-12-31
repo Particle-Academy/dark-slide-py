@@ -84,7 +84,7 @@ fractions of the slide** — never pixels, never EMU. Optional on any element:
 | `type` | Renders as | Key fields |
 |---|---|---|
 | `text` | a styled text box | `content`, `format` (`plain` \| `markdown`), `style` |
-| `image` | an embedded picture | `src` (data URI, `file://`, path, or http with opt-in), `fit`, `crop`, `alt` |
+| `image` | an embedded picture | `src` (data URI; a local file or http with opt-in), `fit`, `crop`, `alt` |
 | `shape` | preset geometry | `shape` (`rect`, `rounded-rect`, `ellipse`, `triangle`, `line`, `arrow`), `fill`, `stroke`, `strokeWidth`, `dashed` |
 | `code` | highlighted mono runs on a dark fill | `code`, `language` |
 | `table` | a real `<a:tbl>` | `columns` (`{key, label}`), `rows` |
@@ -114,9 +114,18 @@ Module-level functions — the same call shape as the peers' static methods.
 | `version()` / `__version__` | this package's version |
 
 Write options: `temp_dir` (accepted for signature parity; the archive is built
-in memory) and `allow_http_images`, **default `False`**. Fetching a URL named
-inside a document is an SSRF surface, so it is something the caller opts into
-rather than something a deck can trigger.
+in memory), `allow_http_images` and `allow_local_images`, **both `False` by
+default**. A deck is somebody's input, so a picture address in it makes no
+request and opens no file unless your app allows it. Pass the folder your
+pictures are in, or a list of folders:
+
+```python
+dark_slide.to_bytes(deck, {"allow_local_images": "/srv/app/pictures"})
+```
+
+A relative name is looked up in the first folder. `..` and links are followed first, and the file must really be inside the folder
+and be a picture. `True` allows any local picture; use it only for decks your own
+code writes. A picture that is not allowed becomes an `[image: …]` placeholder.
 
 Validation is deliberately liberal — missing optional fields, unknown keys and
 unrecognised layouts all pass. Only what the writer cannot recover from is an
@@ -286,8 +295,8 @@ Not ported, deliberately: `Reducer`, `Differ`, `DeckOpSchema`, `Layout::fit`,
 `ImageResolver`, `ChartRenderer`, and the Laravel bridge. The Node port omits
 them too, so building them here would make Python the odd runtime out and give
 the op vocabulary a third implementation before it has a second. Image
-`data:` URIs, `file://` URLs and local paths still work — that is the writer's
-own path, not the resolver abstraction.
+`data:` URIs still work, and local files with `allow_local_images`: that is the
+writer's own path, not the resolver abstraction.
 
 ---
 
