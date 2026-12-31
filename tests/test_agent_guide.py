@@ -10,7 +10,7 @@ import hashlib
 
 from dark_slide import guide
 
-AGENT_GUIDE_SHA256 = "f84b567dfaf8ffacb166a7fde593722826f61eaa36fa5826d279d87bc4525324"
+AGENT_GUIDE_SHA256 = "d1a1a6f511cb954251831bfde90fa6172ce4dc059561ce743bf4c6fcd12f74a2"
 
 
 def test_returns_the_guide_and_it_is_the_shared_one() -> None:
