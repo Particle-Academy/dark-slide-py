@@ -270,6 +270,14 @@ its uses share the same data URI and add no repeated-byte charge. An app
 that serializes the deck as JSON writes that picture out at every use.
 If you do that with files from other people, limit your own output size.
 
+When writing, identical picture bytes with the same extension share one media
+part across image elements, backgrounds and chart images. Inline sources are
+decoded once per write; handling of other sources is unchanged. Part names
+follow the first use, while relationship IDs remain per use.
+The writer has no picture-count or picture-byte cap: archive limits apply to
+reading the resulting file, where each stored media part counts once. Fonts
+and link limits are unchanged.
+
 Lengths of text are UTF-8 bytes. `convert_template()` takes the first seven, and `write()` and `to_bytes()`
 take `maxLinkLength`. A name that is not in the table, or a value that is not a
 whole number, raises `ArchiveRefused` with the reason `archive_limits`.

@@ -21,6 +21,14 @@ number cannot make a promise the 0.x range does not allow it to keep.
   if you read presentations from other people; raise a limit only for
   trusted files after measuring them.
 
+### Fixed
+
+- Saving a deck with repeated pictures now stores identical bytes with the same
+  extension once per file, including backgrounds and chart images. Each slide
+  keeps its own relationships. Decks without repeated pictures keep the same
+  output bytes. **Consumer action:** none.
+
+
 ## [0.18.1] - 2026-12-31
 
 ### Changed

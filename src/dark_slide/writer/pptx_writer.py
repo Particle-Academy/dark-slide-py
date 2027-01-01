@@ -42,6 +42,7 @@ import re
 import urllib.parse
 import urllib.request
 import zipfile
+from zlib import crc32
 from typing import Any
 
 from ..fonts.embedded_fonts import VARIANTS as FONT_VARIANTS
@@ -186,6 +187,8 @@ class PptxWriter:
         self._media_counter = 0
         self._chart_counter = 0
         self._media_files: list[tuple[str, bytes]] = []
+        self._inline_media: dict[str, dict[str, Any] | None] = {}
+        self._media_by_bytes: dict[tuple[str, int, int], list[dict[str, Any]]] = {}
         self._chart_files: list[tuple[str, str]] = []
         self._theme_accent = "8B5CF6"
         # The chart being written's own palette (ECharts option.color), or [].
@@ -230,6 +233,8 @@ class PptxWriter:
         self._media_counter = 0
         self._chart_counter = 0
         self._media_files = []
+        self._inline_media = {}
+        self._media_by_bytes = {}
         self._chart_files = []
         self._pending_slide_rels = {}
 
@@ -2396,20 +2401,31 @@ class PptxWriter:
     # ── Media staging ─────────────────────────────────────────────────────
 
     def _stage_media(self, src: str, _slide_number: int) -> dict[str, Any] | None:
-        data = self._load_image_bytes(src)
-        if data is None:
+        inline = src.startswith("data:")
+        if inline and src in self._inline_media:
+            media = self._inline_media[src]
+        else:
+            data = self._load_image_bytes(src)
+            media = None
+            if data is not None:
+                ext = self._extension_for_mime(data["mime"]) or "png"
+                key = (ext, len(data["bytes"]), crc32(data["bytes"]))
+                bucket = self._media_by_bytes.setdefault(key, [])
+                # Fingerprints are only a lookup aid: compare the bytes too.
+                media = next((item for item in bucket if item["bytes"] == data["bytes"]), None)
+                if media is None:
+                    # First-use numbering keeps a no-repeat file unchanged.
+                    number = self._media_counter + 1
+                    media = {"target": f"../media/image{number}.{ext}", "bytes": data["bytes"]}
+                    self._media_files.append((f"ppt/media/image{number}.{ext}", data["bytes"]))
+                    bucket.append(media)
+            if inline:
+                self._inline_media[src] = media
+        if media is None:
             return None
+        # Relationship ids remain per use, apart from layout and notes.
         self._media_counter += 1
-        i = self._media_counter
-        ext = self._extension_for_mime(data["mime"]) or "png"
-        self._media_files.append((f"ppt/media/image{i}.{ext}", data["bytes"]))
-
-        # Named apart from the slide's own `rId1` (layout) and `rId2` (notes): an
-        # id used twice in one part names two targets, and an app may open the
-        # wrong one and leave the picture out.
-        rel_id = f"rIdImage{i}"
-
-        return {"relId": rel_id, "target": f"../media/image{i}.{ext}", "bytes": data["bytes"]}
+        return {"relId": f"rIdImage{self._media_counter}", **media}
 
     def _load_image_bytes(self, src: str) -> dict[str, Any] | None:
         # data: URI — decode inline.
