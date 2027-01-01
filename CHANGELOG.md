@@ -14,9 +14,10 @@ number cannot make a promise the 0.x range does not allow it to keep.
 ### Security
 
 - A small crafted presentation could consume far more memory or time than
-  its size suggests. Additional content uses now share the existing
+  its size suggests. Additional notes, charts and derived text share the existing
   configurable expanded-byte budget, and sparse tables avoid unnecessary
-  work. Stored first uses remain unchanged. **Consumer action:** upgrade
+  work. Shared pictures are encoded and held once per read, without a
+  per-use picture charge. Stored first uses remain unchanged. **Consumer action:** upgrade
   if you read presentations from other people; raise a limit only for
   trusted files after measuring them.
 

@@ -53,7 +53,7 @@ def test_app_read_honours_budget_for_reused_content(row):
     if row["name"] == "notes":
         assert ordinary["slides"][0]["notes"] == "Speaker notes."
     else:
-        assert ordinary["slides"][0]["elements"][0]["type"] == ("image" if row["name"] == "media" else "chart")
+        assert ordinary["slides"][0]["elements"][0]["type"] == "chart"
     refused(lambda: dark_slide.read(data, {"limits": {"maxExpandedBytes": row["expanded"]}}))
 
 @pytest.mark.parametrize("row", FIXTURE["pies"], ids=lambda row: row["name"])

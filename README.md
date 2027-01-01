@@ -260,10 +260,15 @@ deck = dark_slide.read("huge.pptx", {"limits": {"maxArchiveBytes": 200_000_000}}
 | `maxAnimationDepth` | 4 | an effect nested deeper below its click is left out |
 
 The expanded-byte budget is shared across the whole file. A stored part
-counts once; additional uses as content (including media, notes and charts)
+counts once; additional uses as content (including notes and charts)
 count again. Borrowing cached layout, master or theme metadata adds no byte
 charge. Chart text derived beyond the text stored in that series shares
 the same budget. Counts start fresh for each read.
+
+A picture used many times is encoded once and held once in memory per read;
+its uses share the same data URI and add no repeated-byte charge. An app
+that serializes the deck as JSON writes that picture out at every use.
+If you do that with files from other people, limit your own output size.
 
 Lengths of text are UTF-8 bytes. `convert_template()` takes the first seven, and `write()` and `to_bytes()`
 take `maxLinkLength`. A name that is not in the table, or a value that is not a

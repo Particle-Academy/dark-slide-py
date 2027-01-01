@@ -384,6 +384,8 @@ class PptxReader:
         #: Parsed once per read; charts stay unresolved until copied for a slide.
         self._notes_parts: dict[str, str] = {}
         self._chart_parts: dict[str, _Node | None] = {}
+        #: One data URI per stored media part, shared by its uses.
+        self._media_parts: dict[str, str | None] = {}
         #: What this read keeps to: :mod:`dark_slide.limits`.
         self._limits = limits_from(None)
         #: What is left of ``maxCodeCharacters`` and ``maxBlankChartPoints``.
@@ -435,7 +437,7 @@ class PptxReader:
         self._slide_number = 0
         self._slide_fallback_ids = 0
         self._budget = {"code": self._limits["maxCodeCharacters"], "points": self._limits["maxBlankChartPoints"]}
-        for known in (self._layout_colors, self._shared_rels, self._shared_themes, self._shared_maps, self._layout_names, self._notes_parts, self._chart_parts):
+        for known in (self._layout_colors, self._shared_rels, self._shared_themes, self._shared_maps, self._layout_names, self._notes_parts, self._chart_parts, self._media_parts):
             known.clear()  # type: ignore[attr-defined]
 
         # The bounded archive guard (PHP / Node SourceArchive): bombs, unsafe
@@ -463,6 +465,7 @@ class PptxReader:
         finally:
             self._notes_parts.clear()
             self._chart_parts.clear()
+            self._media_parts.clear()
 
     def _content_digest(self, deck: dict[str, Any]) -> str:
         """The deck id: CRC-32 over a canonical encoding of the DECK.
@@ -920,11 +923,16 @@ class PptxReader:
         return "linear-gradient(" + angle + "deg, " + ", ".join(stop_strings) + ")"
 
     def _read_media_as_data_uri(self, archive_path: str) -> str | None:
-        part = None if self._archive is None else self._archive.raw(archive_path, True)
+        if archive_path in self._media_parts:
+            return self._media_parts[archive_path]
+        part = None if self._archive is None else self._archive.raw(archive_path)
         if part is None:
+            self._media_parts[archive_path] = None
             return None
         mime = self._guess_mime_from_archive_path(archive_path)
-        return "data:" + mime + ";base64," + base64.b64encode(part).decode("ascii")
+        value = "data:" + mime + ";base64," + base64.b64encode(part).decode("ascii")
+        self._media_parts[archive_path] = value
+        return value
 
     def _guess_mime_from_archive_path(self, path: str) -> str:
         return {
