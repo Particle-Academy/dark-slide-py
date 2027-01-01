@@ -11,6 +11,8 @@ number cannot make a promise the 0.x range does not allow it to keep.
 
 ## [Unreleased]
 
+## [0.18.2] - 2027-01-01
+
 ### Security
 
 - A small crafted presentation could consume far more memory or time than
