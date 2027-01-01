@@ -43,6 +43,8 @@ class SourceArchive:
         self._limits = limits
         self._lookups = 0  # namespace lookups, of the parts checked
         self._checked: set[str] = set()
+        self._expanded_bytes = sum(len(part) for part in parts.values())
+        self._content_uses: set[str] = set()
 
     @classmethod
     def open(cls, data: bytes, limits: dict[str, Any] | None = None) -> SourceArchive:
@@ -79,17 +81,29 @@ class SourceArchive:
         """A part to be parsed as XML, or None when there is none. Raises `ArchiveRefused`
         past `maxAttributes` or `maxNamespaceLookups`.
 
-        With `again` its namespace lookups count each time it is read: for a part that is
-        parsed for each place that names it, and any number of them may."""
-        part = self._parts.get(name)
+        With `again`, each content use counts toward namespace and expanded-byte budgets.
+        The stored first use adds no byte charge; borrowed metadata stays cached."""
+        part = self.raw(name, again)
         if part is not None and (again or name not in self._checked):
             self._lookups = tag_limit.check(part, self._limits["maxAttributes"], self._limits["maxNamespaceLookups"], self._lookups)
             self._checked.add(name)
         return part
 
-    def raw(self, name: str) -> bytes | None:
+    def raw(self, name: str, again: bool = False) -> bytes | None:
         """A part that nothing parses, such as a picture."""
-        return self._parts.get(name)
+        part = self._parts.get(name)
+        if part is not None and again:
+            if name in self._content_uses:
+                self.repeat_bytes(len(part))
+            self._content_uses.add(name)
+        return part
+
+    def repeat_bytes(self, size: int) -> None:
+        """Additional derived content shares the archive's expanded-byte budget."""
+        most = self._limits["maxExpandedBytes"]
+        if size > most - self._expanded_bytes:
+            raise ArchiveRefused("archive_limit", "maxExpandedBytes", most, most + 1)
+        self._expanded_bytes += size
 
     def to_bytes(self) -> bytes:
         return self._original

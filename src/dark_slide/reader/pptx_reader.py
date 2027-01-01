@@ -920,7 +920,7 @@ class PptxReader:
         return "linear-gradient(" + angle + "deg, " + ", ".join(stop_strings) + ")"
 
     def _read_media_as_data_uri(self, archive_path: str) -> str | None:
-        part = self._parts.get(archive_path)
+        part = None if self._archive is None else self._archive.raw(archive_path, True)
         if part is None:
             return None
         mime = self._guess_mime_from_archive_path(archive_path)
@@ -1164,6 +1164,7 @@ class PptxReader:
         chart_type = {"barChart": "bar", "pieChart": "pie", "scatterChart": "scatter"}.get(tag, "line")
 
         categories: list[str] = []
+        category_sizes: dict[int, int] = {}
         series: list[dict[str, Any]] = []
         palette: list[str] = []
         for ser in [c for c in plot.children if c.name == "ser"]:
@@ -1208,7 +1209,18 @@ class PptxReader:
                     if _DIGITS.match(idx) and _HEX6.match(clr):
                         point_colors[int(idx)] = "#" + clr
                 data = []
-                for i, v in enumerate(_chart_points(ser, "val", self._budget)):
+                values = _chart_points(ser, "val", self._budget)
+                if chart_type == "pie":
+                    needed = 0
+                    for i in range(len(values)):
+                        if i not in category_sizes:
+                            category_sizes[i] = len((categories[i] if i < len(categories) else "").encode("utf-8"))
+                        needed += category_sizes[i]
+                    cat = _el(ser, "cat")
+                    stored = len(_deep_text(cat).encode("utf-8")) if cat is not None else 0
+                    if self._archive is not None:
+                        self._archive.repeat_bytes(max(0, needed - stored))
+                for i, v in enumerate(values):
                     value = php_float(v)
                     own = point_colors.get(i)
                     if chart_type == "pie":
